@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendSense - Save today, secure tomorrow.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.10/dist/dotlottie-wc.js" type="module"></script>
+    <style>
+        :root {
+            --primary: #4E5BA6;
+            --success: #059669;
+            --success-text: #4CAF50;
+            --orange: #F97316;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --bg: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --radius: 24px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5 { font-family: 'Manrope', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+
+        /* Header */
+        header { padding: 24px 20px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-mark { width: 32px; height: 32px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 12px rgba(78, 91, 166, 0.3); }
+        .logo h1 { 
+            font-size: 1.65rem; 
+            line-height: 1; 
+            background: linear-gradient(135deg, var(--primary) 0%, #6366F1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.04em;
+        }
+        .logo p { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; letter-spacing: 0.01em; }
+        .header-actions { display: flex; gap: 16px; align-items: center; }
+        .notif-btn { position: relative; background: none; border: none; cursor: pointer; }
+        .notif-badge { position: absolute; top: -4px; right: -4px; background: #EF4444; color: white; font-size: 10px; font-weight: 700; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #FFF; }
+        .profile-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #FFF; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* Card System */
+        .card { background: var(--card-bg); border-radius: var(--radius); padding: 20px; margin: 0 16px 16px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.01); }
+
+        /* Section 1: Pension Pot */
+        .pension-card { 
+            position: relative;
+            background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%); 
+            box-shadow: var(--shadow); 
+            border: 1px solid rgba(0,0,0,0.01); 
+            padding: 24px;
+            margin: 0 16px 16px;
+            border-radius: var(--radius);
+            min-height: 180px;
+            z-index: 10;
+        }
+        .card-left { position: relative; z-index: 2; width: 60%; }
+        .card-label { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-weight: 500; }
+        .balance-lg { font-size: 2rem; margin-bottom: 4px; font-weight: 800; color: #1E293B; letter-spacing: -0.5px; }
+        .growth-tag { font-size: 0.8rem; color: var(--success-text); font-weight: 700; display: flex; align-items: center; gap: 4px; margin-bottom: 24px; }
+        .fv-row { display: flex; align-items: flex-end; gap: 12px; }
+        .jar-img-box { width: 100px; height: 100px; }
+        .jar-img-box img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Goal UI */
+        .goal-ui { display: flex; flex-direction: column; align-items: center; padding: 10px; }
+        .circ-progress { position: relative; width: 110px; height: 110px; margin-bottom: 20px; filter: drop-shadow(0 4px 10px rgba(78, 91, 166, 0.15)); }
+        .circ-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .circ-track { fill: none; stroke: #F3F4F6; stroke-width: 12; }
+        .circ-fill { fill: none; stroke: var(--primary); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 48; }
+        .circ-txt { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .circ-txt .pct { font-size: 1.7rem; font-weight: 800; display: block; line-height: 1; color: var(--text-main); }
+        .circ-txt .lbl { font-size: 0.65rem; color: var(--text-muted); line-height: 1.2; margin-top: 4px; display: block; }
+        .goal-nums { font-weight: 800; font-size: 1.1rem; margin-bottom: 6px; }
+        .goal-nums span { color: #9CA3AF; font-weight: 400; font-size: 0.9rem; }
+        .goal-bar { width: 100%; height: 8px; background: #F3F4F6; border-radius: 10px; margin: 8px 0; overflow: hidden; }
+        .goal-fill { height: 100%; background: var(--primary); width: 83%; border-radius: 10px; box-shadow: 0 0 12px rgba(78, 91, 166, 0.3); }
+
+        /* Section 2: Smart Nudge */
+        .nudge-header { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 16px; font-size: 0.95rem; }
+        .nudge-content { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; }
+        .nudge-box-l { background: #F9FAFB; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+        .nudge-logo { width: 44px; height: 44px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .nudge-info h5 { font-size: 0.85rem; margin-bottom: 2px; }
+        .nudge-info p { font-size: 0.7rem; color: var(--text-muted); line-height: 1.3; }
+        .nudge-box-r { background: #F5F6FF; border-radius: 16px; padding: 12px; position: relative; }
+        .nudge-box-r h5 { font-size: 0.85rem; margin-bottom: 2px; }
+        .nudge-gain { color: var(--success-text); font-size: 1.1rem; font-weight: 800; margin: 4px 0; }
+        .nudge-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; background: var(--primary); color: white; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+        /* Section 3: Quick Actions */
+        .sect-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px 16px; }
+        .sect-head h3 { font-size: 1.1rem; }
+        .more-actions { color: var(--primary); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+        .actions-grid { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 12px; margin-bottom: 24px; }
+        .act-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .act-icon { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; }
+        .act-item p { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+
+        /* Action Colors (Ditto from image) */
+        .ic-green { background: #ECFDF5; color: #059669; }
+        .ic-indigo { background: #EEF2FF; color: #4F46E5; }
+        .ic-orange { background: #FFF7ED; color: #EA580C; }
+        .ic-blue { background: #EFF6FF; color: #2563EB; }
+        .ic-cyan { background: #ECFEFF; color: #0891B2; }
+
+        /* Section 4: Stats */
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 16px; margin-bottom: 24px; }
+        .stat-card { background: #FFF; border-radius: 20px; padding: 16px; box-shadow: var(--shadow); position: relative; }
+        .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; }
+        .stat-val { font-size: 1.35rem; margin-bottom: 2px; }
+        .stat-sub { font-size: 0.7rem; color: var(--text-muted); }
+        .stat-badge { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .stat-chart { margin-top: 12px; height: 34px; width: 100%; }
+
+        .streak-card { background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%); }
+        .streak-badge { background: var(--orange); color: white; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4); }
+        .streak-dots { margin-top: 20px; display: flex; gap: 6px; }
+        .streak-dots .dot { height: 6px; flex: 1; background: #FED7AA; border-radius: 10px; }
+        .streak-dots .dot.active { background: var(--orange); box-shadow: 0 0 8px rgba(249, 115, 22, 0.3); }
+
+        /* Section 5: Community Impact */
+        .comm-card { 
+            background: linear-gradient(105deg, #EEF2FF 0%, #FFFFFF 100%); 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            position: relative;
+            overflow: hidden;
+        }
+        .comm-card::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 150px;
+            height: 80px;
+            background: url('https://www.svgrepo.com/show/444733/city-silhouette.svg') no-repeat;
+            background-size: contain;
+            opacity: 0.04;
+            pointer-events: none;
+        }
+        .comm-img { width: 130px; margin-left: -15px; flex-shrink: 0; }
+        .comm-img img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+        .comm-info h4 { font-size: 0.95rem; margin-bottom: 4px; }
+        .comm-info p { font-size: 0.75rem; color: var(--text-muted); }
+        .comm-total { 
+            color: var(--primary); 
+            font-size: 1.7rem; 
+            margin: 4px 0; 
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            align-items: baseline;
+            gap: 1px;
+        }
+        .digit-roll {
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes pulse-val {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); color: #6366F1; }
+            100% { transform: scale(1); }
+        }
+        .animating { animation: pulse-val 0.4s ease-out; }
+        .comm-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; margin-top: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(78, 91, 166, 0.2); }
+
+        /* Section 6: Recent Activity */
+        .activity-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #F3F4F6; }
+        .act-left { display: flex; gap: 12px; align-items: center; }
+        .act-icon-box { width: 44px; height: 44px; border-radius: 14px; background: #F9FAFB; display: flex; align-items: center; justify-content: center; }
+        .act-details h5 { font-size: 0.9rem; margin-bottom: 2px; }
+        .act-details p { font-size: 0.7rem; color: var(--text-muted); }
+        .act-right { text-align: right; }
+        .act-amt { font-weight: 800; font-size: 0.95rem; }
+        .act-type { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+
+        /* Bottom Navigation */
+        .nav-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); display: flex; justify-content: space-around; align-items: center; padding: 14px 0 30px; border-top: 1px solid #F3F4F6; z-index: 1000; }
+        .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #9CA3AF; cursor: pointer; }
+        .nav-tab.active { color: var(--primary); }
+        .nav-tab span { font-size: 0.65rem; font-weight: 700; }
+        .nav-add { width: 58px; height: 58px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: -45px; box-shadow: 0 10px 25px rgba(78, 91, 166, 0.4); border: 4px solid #FFF; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-wrap">
+            <div class="logo-mark"><i data-lucide="sparkles" style="width: 20px; height: 20px; fill: white;"></i></div>
+            <div class="logo">
+                <h1>SpendSense</h1>
+                <p>Save today, secure tomorrow.</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="notif-btn">
+                <i data-lucide="bell" style="width: 26px; height: 26px;"></i>
+                <span class="notif-badge">3</span>
+            </button>
+            <img src="https://ui-avatars.com/api/?name=Raghav&background=6366f1&color=fff" alt="User" class="profile-img">
+        </div>
+    </header>
+
+    <main>
+        <!-- Pension Card -->
+        <div class="pension-card">
+            <div class="card-left">
+                <div class="card-label">Total Pension Pot <i data-lucide="eye" style="width: 14px; height: 14px;"></i></div>
+                <h2 class="balance-lg">€12,450.75</h2>
+                <div class="growth-tag">+€320.50 this month <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i></div>
+                <div class="fv-row">
+                    <div>
+                        <p class="card-label" style="margin-bottom: 4px; font-size: 0.75rem;">Future Value <i data-lucide="info" style="width: 12px; height: 12px;"></i></p>
+                        <h4 style="font-size: 1.3rem; font-weight: 800; color: #1E293B;">€72,142</h4>
+                        <p style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">in 20 years</p>
+                    </div>
+                </div>
+            </div>
+            <dotlottie-wc src="https://lottie.host/a6c4a0b1-492e-4c5f-9d69-2ef1719c8e35/angUZXVOJU.lottie" style="position: absolute; right: -40px; top: -60px; width: 300px; height: 300px; z-index: 1; pointer-events: none;" autoplay loop></dotlottie-wc>
+        </div>
+
+        <!-- Smart Nudge -->
+        <div class="card nudge-card">
+            <div class="nudge-header"><i data-lucide="sparkles" style="width: 18px; height: 18px; color: var(--primary);"></i> Smart Nudge</div>
+            <div class="nudge-content">
+                <div class="nudge-box-l">
+                    <div class="nudge-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Burger_King_2020.svg" alt="BK" style="width: 100%;"></div>
+                    <div class="nudge-info"><h5>Burger King</h5><p>You've been here 4 min</p><p>5 visits this month</p></div>
+                </div>
+                <div class="nudge-box-r">
+                    <h5>Skip this €8.50</h5>
+                    <div class="nudge-gain">€204 🌱</div>
+                    <p style="font-size: 0.65rem; color: var(--text-muted);">in 10 years</p>
+                    <button class="nudge-btn"><i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="sect-head"><h3>Quick Actions</h3><a href="#" class="more-actions">More actions <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i></a></div>
+        <div class="actions-grid">
+            <div class="act-item"><div class="act-icon ic-green"><i data-lucide="piggy-bank"></i></div><p>Skip & Save</p></div>
+            <div class="act-item"><div class="act-icon ic-blue"><i data-lucide="plus-circle"></i></div><p>Add Money</p></div>
+            <div class="act-item"><div class="act-icon ic-orange"><i data-lucide="target"></i></div><p>Set Goal</p></div>
+            <div class="act-item"><div class="act-icon ic-indigo"><i data-lucide="bar-chart-3"></i></div><p>Insights</p></div>
+            <div class="act-item"><div class="act-icon ic-cyan"><i data-lucide="qr-code"></i></div><p>Scan Bill</p></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">This Week You Saved</div>
+                <h3 class="stat-val" style="color: var(--success-text);">€124.30</h3>
+                <p class="stat-sub">12 skips • 3 streak days</p>
+                <div class="stat-badge ic-green"><i data-lucide="trending-up" style="width: 18px; height: 18px;"></i></div>
+                <div class="stat-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width: 100%; height: 100%;"><path d="M0,25 Q10,15 20,22 T40,8 T60,25 T80,5 T100,18" fill="none" stroke="var(--success-text)" stroke-width="3" stroke-linecap="round"></path></svg></div>
+            </div>
+            <div class="stat-card streak-card">
+                <div class="stat-label">Your Streak</div>
+                <h3 class="stat-val" style="color: var(--orange);">24 Days</h3>
+                <p class="stat-sub">Best: 45 days</p>
+                <div class="stat-badge streak-badge" style="background: transparent; box-shadow: none;">
+                    <dotlottie-wc src="https://lottie.host/942d2465-18c6-4925-b45c-531e99710e35/KxBcfdPRQW.lottie" style="width: 50px; height: 50px; transform: scale(1.3);" autoplay loop></dotlottie-wc>
+                </div>
+                <div class="streak-dots">
+                    <div class="dot active"></div>
+                    <div class="dot active"></div>
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community -->
+        <div class="card comm-card">
+            <div class="comm-img"><img src="community_final.png" alt="Impact"></div>
+            <div class="comm-info">
+                <h4 style="color: var(--primary);">Community Impact</h4>
+                <p>Together, we saved</p>
+                <div class="comm-total" id="live-savings">€12,450</div>
+                <p>this week • 12,450 members</p>
+                <button class="comm-btn">View Community</button>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="sect-head"><h3>Recent Activity</h3><a href="#" class="more-actions">View all</a></div>
+        <div class="activity-item"><div class="act-left"><div class="act-icon-box ic-green"><i data-lucide="coffee"></i></div><div class="act-details"><h5>Skipped Coffee at Starbucks</h5><p>Today, 9:30 AM</p></div></div><div class="act-right"><p class="act-amt" style="color: var(--success-text);">+€4.50</p><p class="act-type">Invested</p></div></div>
+        <div class="activity-item"><div class="act-left"><div class="act-icon-box ic-orange"><i data-lucide="shopping-basket"></i></div><div class="act-details"><h5>Grocery at Rimi</h5><p>Yesterday, 6:20 PM</p></div></div><div class="act-right"><p class="act-amt">-€34.20</p><p class="act-type">Spent</p></div></div>
+
+    </main>
+
+    <nav class="nav-bar">
+        <a href="index.html" class="nav-tab active"><i data-lucide="home"></i><span>Home</span></a>
+        <a href="insight.html" class="nav-tab" style="text-decoration: none;"><i data-lucide="pie-chart"></i><span>Insights</span></a>
+        <a href="location.html" class="nav-action"><i data-lucide="map-pin" style="width: 32px; height: 32px; stroke-width: 3;"></i></a>
+        <a href="learn.html" class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
+        <a href="community.html" class="nav-tab" style="text-decoration: none;"><i data-lucide="users"></i><span>Community</span></a>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+
+        // Live Savings High-Speed Counter-Up
+        const savingsEl = document.getElementById('live-savings');
+        let targetSavings = 12450;
+        let displaySavings = 11000; // Start from a lower number for the 'scrolling' effect
+        
+        function countUp() {
+            const diff = targetSavings - displaySavings;
+            const step = Math.ceil(diff / 20); // Fast increment
+            
+            if (displaySavings < targetSavings) {
+                displaySavings += step;
+                savingsEl.innerText = `€${displaySavings.toLocaleString()}`;
+                requestAnimationFrame(countUp);
+            } else {
+                // Once reached, start the small live updates
+                startLiveUpdates();
+            }
+        }
+
+        function startLiveUpdates() {
+            // Add a BIG increment for the 'Big Scroll' effect every 2 seconds
+            const inc = Math.floor(Math.random() * 300) + 200;
+            targetSavings += inc;
+            
+            const scroll = () => {
+                const diff = targetSavings - displaySavings;
+                const step = Math.ceil(diff / 8); // Hyper-fast scroll
+                
+                if (displaySavings < targetSavings) {
+                    displaySavings += step;
+                    savingsEl.innerText = `€${displaySavings.toLocaleString()}`;
+                    requestAnimationFrame(scroll);
+                }
+            };
+            
+            scroll();
+            
+            savingsEl.classList.remove('animating');
+            void savingsEl.offsetWidth;
+            savingsEl.classList.add('animating');
+            
+            setTimeout(startLiveUpdates, 2000);
+        }
+        
+        // Start the high-speed count-up
+        setTimeout(countUp, 500);
+    </script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=430, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SpendSense | Learn & Earn</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.10/dist/dotlottie-wc.js" type="module"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #F8FAFC;
+            --panel-white: #FFFFFF;
+            --primary: #6366F1;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-light); 
+            color: var(--text-main);
+            width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 24px; background: var(--bg-light); position: sticky; top: 0; z-index: 50;
+        }
+        .top-header h1 { font-size: 1.1rem; font-weight: 700; }
+        .icon-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--text-main); cursor: pointer; }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 10px 24px 10px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 220px;
+            margin-bottom: 24px;
+        }
+        .hero-content { position: relative; z-index: 2; width: 55%; margin-bottom: 16px; }
+        .hero-content h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.2; margin-bottom: 8px; color: var(--text-main); }
+        .hero-content h2 span { color: var(--primary); }
+        .hero-content p { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; }
+        
+        .hero-img {
+            position: absolute; right: -30px; top: 0; height: 100%; z-index: 1; object-fit: cover;
+            mask-image: linear-gradient(to left, black 80%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to left, black 80%, transparent 100%);
+        }
+
+        /* Primary Card */
+        .primary-card {
+            background: var(--panel-white); border-radius: 16px; padding: 12px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #F1F5F9;
+            position: relative; z-index: 3; width: 230px; cursor: pointer;
+        }
+        .pc-icon { width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
+        .pc-icon i { width: 16px; height: 16px; }
+        .pc-text { flex: 1; }
+        .pc-text h4 { font-size: 0.65rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; letter-spacing: 0px; }
+        .pc-text p { font-size: 0.55rem; color: var(--text-muted); line-height: 1.3; }
+        .pc-arrow { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; color: var(--primary); }
+        .pc-arrow i { width: 12px; height: 12px; }
+
+        /* Section Header */
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 24px; margin-bottom: 16px; }
+        .section-header h3 { font-size: 1.15rem; font-weight: 800; }
+        .section-header a { font-size: 0.8rem; color: var(--primary); font-weight: 600; text-decoration: none; }
+
+        /* Horizontal Scrollable Cards */
+        .scroll-container {
+            display: flex; gap: 16px; padding: 0 24px 20px; overflow-x: auto;
+            scrollbar-width: none; scroll-snap-type: x mandatory;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+        
+        .learn-card {
+            background: var(--panel-white); border-radius: 20px; padding: 16px;
+            width: 220px; min-width: 220px; max-width: 220px; height: 320px; 
+            box-shadow: var(--shadow-sm); border: 1px solid #F1F5F9;
+            scroll-snap-align: start; flex-shrink: 0; position: relative;
+            cursor: pointer; transition: transform 0.2s; display: flex; flex-direction: column;
+            box-sizing: border-box;
+        }
+        .learn-card:active { transform: scale(0.98); }
+        .lc-tag { position: absolute; top: 16px; left: 16px; background: #F5F3FF; color: var(--primary); font-size: 0.65rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; z-index: 2; }
+        .lc-img { height: 160px; display: flex; align-items: center; justify-content: center; margin-top: 12px; margin-bottom: 12px; position: relative; }
+        .lc-img img { max-height: 100%; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; transform: scale(1.1); }
+        .lc-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 6px; line-height: 1.25; color: var(--text-main); }
+        .lc-desc { font-size: 0.7rem; color: var(--text-muted); line-height: 1.35; margin-bottom: 16px; flex: 1; }
+        .lc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .lc-pts { background: #F5F3FF; color: var(--primary); font-size: 0.7rem; font-weight: 800; padding: 6px 10px; border-radius: 12px; }
+        .lc-prog-bar { flex: 1; height: 4px; background: #E2E8F0; border-radius: 2px; margin: 0 8px; }
+        .lc-prog-fill { height: 100%; background: var(--primary); border-radius: 2px; }
+        .lc-arrow { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #E0E7FF; background: white; display: flex; align-items: center; justify-content: center; color: var(--primary); box-shadow: 0 2px 4px rgba(99, 102, 241, 0.1); flex-shrink: 0; }
+        .lc-arrow i { width: 14px; }
+
+        /* Dashboard Grid (Progress & Streak) */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 24px 32px; }
+        
+        .dash-card { background: var(--panel-white); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm); border: 1px solid #F1F5F9; }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .dash-header h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+        .dash-header i { width: 14px; color: var(--text-muted); }
+        
+        /* Progress Left */
+        .prog-bar-bg { width: 100%; height: 8px; background: #F1F5F9; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }
+        .prog-bar-fill { width: 33%; height: 100%; background: var(--primary); border-radius: 4px; }
+        .prog-text { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; }
+        .reward-box { display: flex; align-items: center; gap: 8px; }
+        .reward-box img { width: 32px; height: 32px; object-fit: contain; }
+        .reward-info span { font-size: 0.65rem; color: var(--text-muted); display: block; }
+        .reward-info b { font-size: 0.9rem; color: var(--primary); font-weight: 800; display: block; line-height: 1.1; }
+        
+        /* Streak Right */
+        .streak-header { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+        .streak-header span { font-size: 1.5rem; }
+        .streak-info b { font-size: 1.2rem; font-weight: 800; color: #F59E0B; }
+        .streak-info span { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+        .streak-days { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+        .s-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .s-circle { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; }
+        .s-circle.done { background: #FFFBEB; color: #F59E0B; border: 1px solid #F59E0B; }
+        .s-circle.pending { background: white; border: 1px solid #E2E8F0; color: transparent; }
+        .s-label { font-size: 0.55rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+
+        /* Leaderboard */
+        .leaderboard { margin: 0 24px 32px; background: var(--panel-white); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm); border: 1px solid #F1F5F9; }
+        .section-header.lb-head { padding: 0; margin-bottom: 16px; }
+        .section-header.lb-head a { color: var(--text-main); display: flex; align-items: center; gap: 4px; font-weight: 500; }
+        .lb-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #F1F5F9; }
+        .lb-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .lb-rank { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; margin-right: 12px; }
+        .lb-rank.gold { background: #FEF3C7; color: #D97706; }
+        .lb-rank.silver { background: #F1F5F9; color: #64748B; }
+        .lb-rank.bronze { background: #FFEDD5; color: #C2410C; }
+        .lb-rank.normal { background: white; color: var(--primary); border: 1px solid var(--primary-light); }
+        .lb-avatar { width: 36px; height: 36px; border-radius: 50%; background: #E2E8F0; margin-right: 12px; object-fit: cover; }
+        .lb-name { flex: 1; font-weight: 700; font-size: 0.9rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
+        .lb-name i { color: var(--primary); width: 14px; }
+        .lb-name small { display: block; font-size: 0.65rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+        .lb-pts { font-weight: 800; color: var(--text-main); font-size: 0.9rem; }
+        .lb-item.active .lb-name, .lb-item.active .lb-pts { color: var(--primary); }
+
+        /* Earn More Grid */
+        .earn-scroll { display: flex; gap: 12px; padding: 0 24px 32px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+        .earn-scroll::-webkit-scrollbar { display: none; }
+        .earn-card { background: var(--panel-white); padding: 16px; border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid #F1F5F9; min-width: 140px; scroll-snap-align: start; flex-shrink: 0; display: flex; flex-direction: column; }
+        .ec-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+        .ec-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ec-icon.blue { background: #EFF6FF; color: #3B82F6; }
+        .ec-icon.green { background: #ECFDF5; color: #10B981; }
+        .ec-icon.orange { background: #FFF7ED; color: #F97316; }
+        .ec-info h5 { font-size: 0.85rem; font-weight: 800; margin-bottom: 4px; color: var(--text-main); }
+        .ec-info p { font-size: 0.65rem; color: var(--text-muted); line-height: 1.3; margin-bottom: 12px; flex: 1; }
+        .ec-pts { background: var(--primary-light); color: var(--primary); font-size: 0.65rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; display: inline-block; align-self: flex-start; }
+
+        /* Bottom CTA */
+        .bottom-cta {
+            background: #ECFDF5; border-radius: 24px; padding: 24px; margin: 0 24px 32px;
+            display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(16, 185, 129, 0.2);
+            position: relative; overflow: hidden;
+        }
+        .cta-content { position: relative; z-index: 2; width: 60%; }
+        .cta-content h4 { font-size: 1.1rem; font-weight: 800; color: #064E3B; margin-bottom: 4px; }
+        .cta-content p { font-size: 0.8rem; color: #047857; margin-bottom: 16px; line-height: 1.4; }
+        .btn-sm { background: white; color: #059669; border: 1px solid #10B981; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .cta-img { position: absolute; left: -10px; bottom: -20px; width: 140px; opacity: 1; }
+        .cta-content { position: relative; z-index: 2; width: 55%; margin-left: auto; text-align: left; }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed; bottom: 0; width: 430px; height: 85px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+            display: flex; justify-content: space-around; align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.05); padding: 0 20px 20px; z-index: 100;
+        }
+        .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); text-decoration: none; }
+        .nav-tab.active { color: var(--primary); }
+        .nav-tab i { width: 24px; height: 24px; }
+        .nav-tab span { font-size: 0.65rem; font-weight: 600; }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 430px; height: 100vh;
+            background: white; z-index: 200; transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column;
+        }
+        .modal-overlay.active { transform: translateY(0); }
+        .modal-header { padding: 20px 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #F1F5F9; }
+        .modal-header h2 { font-size: 1.1rem; font-weight: 700; flex: 1; }
+        .modal-content { padding: 24px; overflow-y: auto; flex: 1; padding-bottom: 100px; }
+        .modal-img { width: 100%; height: 200px; background: #F8FAFC; border-radius: 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; }
+        .modal-img img { max-height: 80%; }
+        .modal-content h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 16px; }
+        .modal-content p { font-size: 0.95rem; color: #475569; line-height: 1.6; margin-bottom: 20px; }
+        .bullet-list { list-style: none; margin-bottom: 24px; }
+        .bullet-list li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; font-size: 0.95rem; color: #334155; line-height: 1.5; }
+        .bullet-list i { color: var(--success); width: 20px; flex-shrink: 0; margin-top: 2px; }
+        
+        .modal-footer { position: absolute; bottom: 0; width: 100%; padding: 24px; background: linear-gradient(to top, white 80%, transparent); }
+        .btn-complete { background: var(--primary); color: white; width: 100%; padding: 18px; border-radius: 20px; border: none; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+
+        /* Confetti/Reward Popup */
+        .reward-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            background: white; padding: 32px; border-radius: 32px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); z-index: 300; opacity: 0; pointer-events: none;
+            transition: all 0.3s ease; width: 300px;
+        }
+        .reward-popup.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+        .rp-icon { font-size: 4rem; margin-bottom: 16px; }
+        .rp-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+        .rp-pts { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 24px; }
+        .btn-rp { background: #F1F5F9; color: #1E293B; border: none; padding: 14px; width: 100%; border-radius: 16px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+        .overlay-bg { position: fixed; top: 0; left: 0; width: 430px; height: 100vh; background: rgba(0,0,0,0.5); z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .overlay-bg.show { opacity: 1; pointer-events: auto; }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="icon-btn"><i data-lucide="chevron-left"></i></div>
+        <h1>Learn & Earn</h1>
+        <div class="icon-btn"><i data-lucide="info"></i></div>
+    </header>
+
+    <section class="hero-section">
+        <img src="learn_hero.png" class="hero-img" alt="Family Illustration">
+        <div class="hero-content">
+            <h2>Learn today,<br><span>secure tomorrow</span></h2>
+            <p>Understand why the 3rd Pension Pillar is the smartest choice for you and your family.</p>
+        </div>
+        <div class="primary-card">
+            <div class="pc-icon"><i data-lucide="graduation-cap"></i></div>
+            <div class="pc-text">
+                <h4>Level Up Your Wealth</h4>
+                <p>Take quick lessons to earn points and unlock real rewards.</p>
+            </div>
+            <div class="pc-arrow"><i data-lucide="chevron-right"></i></div>
+        </div>
+    </section>
+
+    <div class="section-header">
+        <h3>Top learning resources</h3>
+        <a href="learning-hub.html">View all</a>
+    </div>
+
+    <div class="scroll-container">
+        <!-- Card 1 -->
+        <div class="learn-card" onclick="openModal('why-3rd')">
+            <span class="lc-tag" style="background: #F5F3FF; color: var(--primary);">5 min read</span>
+            <div class="lc-img"><img src="s1.png" alt="Shield and Jar" style="transform: scale(1.3);"></div>
+            <h4 class="lc-title">Why 3rd Pension<br>Pillar?</h4>
+            <p class="lc-desc">Learn how it gives financial independence in old age.</p>
+            <div class="lc-footer">
+                <span class="lc-pts">+50 pts</span>
+                <div class="lc-prog-bar"><div class="lc-prog-fill" style="width: 35%;"></div></div>
+                <div class="lc-arrow"><i data-lucide="arrow-right" style="width: 16px;"></i></div>
+            </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="learn-card" onclick="openModal('emergency')">
+            <span class="lc-tag" style="background: #ECFDF5; color: #10B981;">Benefits</span>
+            <div class="lc-img"><img src="s2.png" alt="Family Umbrella" style="transform: scale(1.3);"></div>
+            <h4 class="lc-title">Emergency Today,<br>Peace Tomorrow</h4>
+            <p class="lc-desc">How pension savings protect your family during emergencies.</p>
+            <div class="lc-footer">
+                <span class="lc-pts">+50 pts</span>
+                <div class="lc-prog-bar"><div class="lc-prog-fill" style="width: 65%;"></div></div>
+                <div class="lc-arrow"><i data-lucide="arrow-right" style="width: 16px;"></i></div>
+            </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="learn-card" onclick="openModal('compare')">
+            <span class="lc-tag" style="background: #FFF7ED; color: #D97706;">6 min read</span>
+            <div class="lc-img"><img src="s3.png" alt="Scales" style="transform: scale(1.3);"></div>
+            <h4 class="lc-title">3rd Pension vs<br>Other Investments</h4>
+            <p class="lc-desc">Compare long-term safety vs risky returns.</p>
+            <div class="lc-footer">
+                <span class="lc-pts">+50 pts</span>
+                <div class="lc-prog-bar"><div class="lc-prog-fill" style="width: 25%;"></div></div>
+                <div class="lc-arrow"><i data-lucide="arrow-right" style="width: 16px;"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Progress Card -->
+        <div class="dash-card">
+            <div class="dash-header">
+                <h4>Your learning progress</h4>
+                <i data-lucide="info"></i>
+            </div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="main-prog-bar"></div></div>
+            <div class="prog-text" id="main-prog-text">2 / 6 lessons completed</div>
+            <div class="reward-box">
+                <img src="gift_box.png" alt="Gift">
+                <div class="reward-info">
+                    <span>Next reward</span>
+                    <b>150 pts</b>
+                    <span>2 lessons to go</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Streak Card -->
+        <div class="dash-card">
+            <div class="dash-header">
+                <h4>Learning streak</h4>
+            </div>
+            <div class="streak-header">
+                <dotlottie-wc src="https://lottie.host/942d2465-18c6-4925-b45c-531e99710e35/KxBcfdPRQW.lottie" style="width: 40px; height: 40px; margin: -8px 0;" autoplay loop></dotlottie-wc>
+                <div class="streak-info">
+                    <b>7</b> <span>days in a row!</span>
+                </div>
+            </div>
+            <div class="streak-days">
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">M</span></div>
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">T</span></div>
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">W</span></div>
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">T</span></div>
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">F</span></div>
+                <div class="s-day"><div class="s-circle done"><i data-lucide="check" style="width: 12px;"></i></div><span class="s-label">S</span></div>
+                <div class="s-day"><div class="s-circle pending"></div><span class="s-label">S</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="leaderboard">
+        <div class="section-header lb-head">
+            <h3 style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="trophy" style="width: 20px; color: #F59E0B;"></i>
+                Leaderboard
+            </h3>
+            <a href="#">This week <i data-lucide="chevron-down" style="width: 14px;"></i></a>
+        </div>
+        <div class="lb-item">
+            <div class="lb-rank gold">1</div>
+            <img src="https://ui-avatars.com/api/?name=Janis+B&background=FEF3C7&color=D97706" class="lb-avatar">
+            <div class="lb-name">Jānis B. <i data-lucide="award"></i></div>
+            <div class="lb-pts">1,250 pts</div>
+        </div>
+        <div class="lb-item">
+            <div class="lb-rank silver">2</div>
+            <img src="https://ui-avatars.com/api/?name=Liga+K&background=F1F5F9&color=64748B" class="lb-avatar">
+            <div class="lb-name">Līga K. <i data-lucide="award"></i></div>
+            <div class="lb-pts">980 pts</div>
+        </div>
+        <div class="lb-item">
+            <div class="lb-rank bronze">3</div>
+            <img src="https://ui-avatars.com/api/?name=Arturs+P&background=FFEDD5&color=C2410C" class="lb-avatar">
+            <div class="lb-name">Artūrs P. <i data-lucide="award"></i></div>
+            <div class="lb-pts">875 pts</div>
+        </div>
+        <div class="lb-item active">
+            <div class="lb-rank normal">12</div>
+            <img src="https://ui-avatars.com/api/?name=You&background=6366f1&color=fff" class="lb-avatar">
+            <div class="lb-name">
+                <div>
+                    You
+                    <small>Keep learning, you're doing great!</small>
+                </div>
+            </div>
+            <div class="lb-pts">320 pts</div>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <h3>Earn more</h3>
+        <a href="#">How it works <i data-lucide="info" style="width: 14px;"></i></a>
+    </div>
+    
+    <div class="earn-scroll">
+        <div class="earn-card">
+            <div class="ec-header">
+                <div class="ec-icon blue"><i data-lucide="play-circle"></i></div>
+                <div class="ec-info"><h5>Watch videos</h5></div>
+            </div>
+            <p class="ec-info">Learn in short, easy videos</p>
+            <span class="ec-pts">+40 pts</span>
+        </div>
+        <div class="earn-card">
+            <div class="ec-header">
+                <div class="ec-icon green"><i data-lucide="help-circle"></i></div>
+                <div class="ec-info"><h5>Take quiz</h5></div>
+            </div>
+            <p class="ec-info">Test your knowledge and earn more</p>
+            <span class="ec-pts">+60 pts</span>
+        </div>
+        <div class="earn-card">
+            <div class="ec-header">
+                <div class="ec-icon orange"><i data-lucide="file-text"></i></div>
+                <div class="ec-info"><h5>Read articles</h5></div>
+            </div>
+            <p class="ec-info">Explore in-depth insights and cases</p>
+            <span class="ec-pts">+40 pts</span>
+        </div>
+    </div>
+
+    <div class="bottom-cta">
+        <img src="coupon_box.png" class="cta-img" alt="Coupons">
+        <div class="cta-content">
+            <h4>Learn. Earn. Save.</h4>
+            <p>Unlock exciting coupons & offers as you learn more!</p>
+            <button class="btn-sm">View Rewards <i data-lucide="chevron-right" style="width: 14px;"></i></button>
+        </div>
+    </div>
+
+    <nav class="nav-bar">
+        <a href="index.html" class="nav-tab"><i data-lucide="home"></i><span>Home</span></a>
+        <a href="insight.html" class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
+        <a href="location.html" class="nav-tab"><i data-lucide="map-pin"></i><span>Location</span></a>
+        <a href="learn.html" class="nav-tab active"><i data-lucide="award"></i><span>Learn</span></a>
+        <a href="community.html" class="nav-tab"><i data-lucide="users"></i><span>Community</span></a>
+    </nav>
+
+    <!-- Learning Modal -->
+    <div class="modal-overlay" id="learnModal">
+        <div class="modal-header">
+            <div class="icon-btn" onclick="closeModal()"><i data-lucide="x"></i></div>
+            <h2 id="modal-title">Why 3rd Pension Pillar?</h2>
+            <span class="lc-pts">+50 pts</span>
+        </div>
+        <div class="modal-content">
+            <div class="modal-img"><img src="pillar_shield.png" id="modal-img-src"></div>
+            <h3>Why this matters</h3>
+            <p>The 3rd Pension Pillar is your personal safety net. While the state pension provides a basic foundation, the 3rd pillar ensures you can maintain your current lifestyle without financial stress.</p>
+            
+            <h3>Real-life scenario</h3>
+            <p>Imagine reaching retirement and wanting to travel, support your grandchildren, or cover unexpected medical expenses. State pensions alone often cover only 40-50% of your pre-retirement income.</p>
+            
+            <h3>Key Benefits</h3>
+            <ul class="bullet-list">
+                <li><i data-lucide="check-circle-2"></i> Tax returns up to 20% every year.</li>
+                <li><i data-lucide="check-circle-2"></i> Inheritable by your family.</li>
+                <li><i data-lucide="check-circle-2"></i> Flexible contributions based on your capacity.</li>
+            </ul>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-complete" onclick="completeLesson()"><i data-lucide="check-circle"></i> Mark as completed</button>
+        </div>
+    </div>
+
+    <div class="overlay-bg" id="overlayBg"></div>
+    <div class="reward-popup" id="rewardPopup">
+        <div class="rp-icon">🎉</div>
+        <h3 class="rp-title">Lesson Completed!</h3>
+        <div class="rp-pts">You earned +50 points</div>
+        <button class="btn-rp" onclick="closeReward()">Awesome!</button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentPoints = 50;
+        let lessonsCompleted = 2;
+
+        function openModal(topic) {
+            document.getElementById('learnModal').classList.add('active');
+            
+            // Customize content based on topic
+            if(topic === 'why-3rd') {
+                document.getElementById('modal-title').innerText = 'Why 3rd Pension Pillar?';
+                document.getElementById('modal-img-src').src = 'pillar_shield.png';
+                currentPoints = 50;
+            } else if(topic === 'emergency') {
+                document.getElementById('modal-title').innerText = 'Emergency Today, Peace Tomorrow';
+                document.getElementById('modal-img-src').src = 'pillar_umbrella.png';
+                currentPoints = 50;
+            } else {
+                document.getElementById('modal-title').innerText = '3rd Pension vs Other Investments';
+                document.getElementById('modal-img-src').src = 'insight_target.png';
+                currentPoints = 60;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('learnModal').classList.remove('active');
+        }
+
+        function completeLesson() {
+            closeModal();
+            setTimeout(() => {
+                document.getElementById('overlayBg').classList.add('show');
+                document.querySelector('.rp-pts').innerText = `You earned +${currentPoints} points`;
+                document.getElementById('rewardPopup').classList.add('show');
+                
+                // Update progress
+                if(lessonsCompleted < 6) lessonsCompleted++;
+                document.getElementById('main-prog-text').innerText = `${lessonsCompleted}/6 lessons completed`;
+                document.getElementById('main-prog-bar').style.width = `${(lessonsCompleted/6)*100}%`;
+                
+                // Confetti effect (simple visual cue)
+                const popup = document.getElementById('rewardPopup');
+                popup.style.transform = 'translate(-50%, -50%) scale(1.1)';
+                setTimeout(() => popup.style.transform = 'translate(-50%, -50%) scale(1)', 200);
+            }, 300);
+        }
+
+        function closeReward() {
+            document.getElementById('overlayBg').classList.remove('show');
+            document.getElementById('rewardPopup').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
