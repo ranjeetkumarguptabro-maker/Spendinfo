@@ -203,40 +203,250 @@
 </head>
 <body>
 
-    <header>
-        <div class="logo-wrap">
-            <div class="logo-mark"><i data-lucide="sparkles" style="width: 20px; height: 20px; fill: white;"></i></div>
-            <div class="logo">
-                <h1>SpendSense</h1>
-                <p>Save today, secure tomorrow.</p>
-            </div>
-        </div>
+    <header style="justify-content: space-between; padding: 16px 20px 0; background: transparent; border: none;">
+        <div style="cursor: pointer;" onclick="document.getElementById('side-menu-overlay').style.display='block'; setTimeout(()=>document.getElementById('side-menu-overlay').style.opacity='1', 10); document.getElementById('side-menu').style.left='0';"><i data-lucide="menu" style="width: 28px; height: 28px; color: #1E293B;"></i></div>
         <div class="header-actions">
-            <button class="notif-btn">
-                <i data-lucide="bell" style="width: 26px; height: 26px;"></i>
-                <span class="notif-badge">3</span>
+            <button class="notif-btn" style="color: #1E293B;">
+                <i data-lucide="bell" style="width: 28px; height: 28px;"></i>
+                <span class="notif-badge" style="top: 0; right: 0;"></span>
             </button>
-            <img src="https://ui-avatars.com/api/?name=Raghav&background=6366f1&color=fff" alt="User" class="profile-img">
         </div>
     </header>
 
+    <!-- Side Menu Overlay -->
+    <div id="side-menu-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 2000; display: none; opacity: 0; transition: opacity 0.3s ease;" onclick="closeMenu()"></div>
+    
+    <!-- Side Menu -->
+    <div id="side-menu" style="position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: white; z-index: 2001; transition: left 0.3s ease; box-shadow: 4px 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column;">
+        <div style="padding: 20px; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.1rem; font-weight: 800; color: #1E293B;">Switch Account</h3>
+            <div onclick="closeMenu()" style="cursor: pointer; color: #64748B;"><i data-lucide="x"></i></div>
+        </div>
+        <div style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+            <div class="account-option" onclick="switchProfile('raghav')" style="padding: 12px; border-radius: 12px; border: 2px solid var(--primary); background: #EEF2FF; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                <img src="https://ui-avatars.com/api/?name=Raghav&background=6366f1&color=fff" style="width: 40px; height: 40px; border-radius: 50%;">
+                <div>
+                    <h5 style="font-size: 0.9rem; font-weight: 700; color: #1E293B;">Raghav</h5>
+                    <p style="font-size: 0.7rem; color: #64748B;">Current Account</p>
+                </div>
+            </div>
+            <div class="account-option" onclick="switchProfile('devan')" style="padding: 12px; border-radius: 12px; border: 1px solid #E2E8F0; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                <img src="https://ui-avatars.com/api/?name=Devan&background=EF4444&color=fff" style="width: 40px; height: 40px; border-radius: 50%;">
+                <div>
+                    <h5 style="font-size: 0.9rem; font-weight: 700; color: #1E293B;">Devan</h5>
+                    <p style="font-size: 0.7rem; color: #64748B;">Demo Account</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <main>
-        <!-- Pension Card -->
-        <div class="pension-card">
-            <div class="card-left">
-                <div class="card-label">Total Pension Pot <i data-lucide="eye" style="width: 14px; height: 14px;"></i></div>
-                <h2 class="balance-lg">€12,450.75</h2>
-                <div class="growth-tag">+€320.50 this month <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i></div>
-                <div class="fv-row">
+        <div id="profile-raghav">
+        <div class="hero-new" style="display: flex; gap: 16px; padding: 16px 20px 20px;">
+            <!-- Left side -->
+            <div style="flex: 1; position: relative;">
+                <p style="font-size: 0.85rem; font-weight: 700; color: #1E293B; margin-bottom: 8px;">Hi Raghav! 👋</p>
+                <h2 style="font-size: 1.55rem; font-weight: 800; color: #1E293B; line-height: 1.25; margin-bottom: 4px; letter-spacing: -0.5px;">Great job!<br>You're building your<br><span style="color: var(--success);">future wealth.</span></h2>
+                
+                <!-- Video container -->
+                <div style="margin-top: 10px; position: relative; height: 220px; display: flex; align-items: flex-end; margin-left: -10px;">
+                     <video id="hero-video" src="https://res.cloudinary.com/dam86kngr/video/upload/v1777057877/Man_jumping_celebrating_202604242202_n51cna.mp4" muted playsinline style="width: 160px; mix-blend-mode: multiply;"></video>
+                </div>
+            </div>
+
+            <!-- Right side -->
+            <div style="width: 175px; display: flex; flex-direction: column; gap: 12px; z-index: 10;">
+                <!-- Level Card -->
+                <div style="background: white; border-radius: 16px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.03);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <p style="font-size: 0.75rem; font-weight: 800; color: #1E293B;">Level 5 - Saver <i data-lucide="shield-check" style="width: 12px; height: 12px; color: var(--success);"></i></p>
+                        <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: #94A3B8;"></i>
+                    </div>
+                    <div style="height: 4px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin-bottom: 6px;">
+                        <div style="width: 50%; height: 100%; background: var(--success);"></div>
+                    </div>
+                    <p style="font-size: 0.6rem; color: #64748B; font-weight: 600;">600 / 1,200 XP</p>
+                </div>
+
+                <!-- Avatar Status Card -->
+                <div style="background: linear-gradient(135deg, #34D399 0%, #16A34A 100%); border-radius: 16px; padding: 16px; color: white; box-shadow: 0 8px 16px rgba(34, 197, 94, 0.25);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <div>
+                            <p style="font-size: 0.65rem; font-weight: 600; opacity: 0.95; margin-bottom: 4px;">Your Avatar Status</p>
+                            <h4 style="font-size: 0.9rem; font-weight: 800; line-height: 1.2;">Wealth is<br>Growing! 🚀</h4>
+                        </div>
+                        <div style="width: 38px; height: 38px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--success); flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                            <i data-lucide="smile" style="width: 22px; height: 22px;"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.65rem; opacity: 0.95; line-height: 1.35; font-weight: 500;">Keep saving and investing to unlock more rewards and levels.</p>
+                </div>
+
+                <!-- 3 Pills (Shop, Rewards, Learn) -->
+                <div style="display: flex; gap: 8px;">
+                    <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                        <div style="width: 28px; height: 28px; background: #DCFCE7; color: var(--success); border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="shopping-bag" style="width: 14px;"></i></div>
+                        <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B;">Shop</p>
+                    </div>
+                    <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                        <div style="width: 28px; height: 28px; background: #F3E8FF; color: #9333EA; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="gift" style="width: 14px;"></i></div>
+                        <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B;">Rewards</p>
+                    </div>
+                    <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                        <div style="width: 28px; height: 28px; background: #EFF6FF; color: #3B82F6; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="graduation-cap" style="width: 14px;"></i></div>
+                        <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B; line-height: 1.1;">Learn<br>3rd Pillar</p>
+                    </div>
+                </div>
+
+                <!-- Smart Tip -->
+                <div style="background: #FFFBEB; border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02); border: 1px solid rgba(251, 191, 36, 0.2);">
+                    <div style="width: 24px; height: 24px; background: #FDE68A; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="lightbulb" style="width: 12px; height: 12px; color: #451A03; fill: #451A03;"></i>
+                    </div>
                     <div>
-                        <p class="card-label" style="margin-bottom: 4px; font-size: 0.75rem;">Future Value <i data-lucide="info" style="width: 12px; height: 12px;"></i></p>
-                        <h4 style="font-size: 1.3rem; font-weight: 800; color: #1E293B;">€72,142</h4>
-                        <p style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">in 20 years</p>
+                        <h5 style="font-size: 0.6rem; font-weight: 800; color: #451A03; margin-bottom: 1px;">Smart Tip</h5>
+                        <p style="font-size: 0.45rem; color: #451A03; opacity: 0.9; line-height: 1.2; font-weight: 500;">Investing in 3rd Pension Pillar can give you tax benefits and long-term security.</p>
                     </div>
                 </div>
             </div>
-            <dotlottie-wc src="https://lottie.host/a6c4a0b1-492e-4c5f-9d69-2ef1719c8e35/angUZXVOJU.lottie" style="position: absolute; right: -40px; top: -60px; width: 300px; height: 300px; z-index: 1; pointer-events: none;" autoplay loop></dotlottie-wc>
         </div>
+
+        <!-- Two Cards Row -->
+        <div style="display: flex; gap: 12px; padding: 0 20px 20px;">
+            <!-- This Month You Saved -->
+            <div style="flex: 1; background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+                <p style="font-size: 0.65rem; font-weight: 600; color: #64748B; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">This Month You Saved <i data-lucide="info" style="width: 10px; height: 10px;"></i></p>
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: #1E293B; margin-bottom: 12px; letter-spacing: -0.5px;">€8,450</h3>
+                <p style="font-size: 0.75rem; color: var(--success); font-weight: 700; display: flex; align-items: center; gap: 4px;"><i data-lucide="arrow-up" style="width: 12px; height: 12px;"></i> 24%</p>
+                <p style="font-size: 0.6rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">vs last month</p>
+            </div>
+            
+            <!-- 3rd Pension Pillar -->
+            <div style="flex: 1; background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden;">
+                <p style="font-size: 0.65rem; font-weight: 600; color: #64748B; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">3rd Pension Pillar <i data-lucide="info" style="width: 10px; height: 10px;"></i></p>
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: #1E293B; margin-bottom: 12px; letter-spacing: -0.5px;">€156,800</h3>
+                <p style="font-size: 0.6rem; color: #64748B; font-weight: 500;">Projected at 60</p>
+                <p style="font-size: 0.75rem; font-weight: 800; color: #1E293B; margin-top: 2px;">€6,250,000</p>
+                
+                <!-- Fake graph -->
+                <svg style="position: absolute; right: 0; bottom: 0; width: 100px; height: 60px;" viewBox="0 0 100 60" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="gradgreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="rgba(34, 197, 94, 0.25)" />
+                            <stop offset="100%" stop-color="rgba(34, 197, 94, 0)" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0,60 L0,50 L10,48 L20,40 L30,42 L40,30 L50,32 L60,20 L70,15 L80,18 L90,5 L100,0 L100,60 Z" fill="url(#gradgreen)"></path>
+                    <path d="M0,50 L10,48 L20,40 L30,42 L40,30 L50,32 L60,20 L70,15 L80,18 L90,5 L100,0" fill="none" stroke="#22C55E" stroke-width="2.5"></path>
+                    <circle cx="100" cy="0" r="3" fill="#22C55E" />
+                </svg>
+            </div>
+        </div>
+        </div> <!-- Close profile-raghav -->
+
+        <div id="profile-devan" style="display: none;">
+            <div class="hero-new" style="display: flex; gap: 16px; padding: 16px 20px 20px;">
+                <!-- Left side -->
+                <div style="flex: 1; position: relative;">
+                    <p style="font-size: 0.85rem; font-weight: 700; color: #1E293B; margin-bottom: 8px;">Hi Devan 👋</p>
+                    <h2 style="font-size: 1.55rem; font-weight: 800; color: #1E293B; line-height: 1.25; margin-bottom: 4px; letter-spacing: -0.5px;">Let's start saving<br>for your <span style="color: #EF4444;">future.</span></h2>
+                    <p style="font-size: 0.65rem; color: #475569; font-weight: 600; line-height: 1.4; margin-bottom: 8px;">Small choices today,<br>better life tomorrow.</p>
+                    <!-- Video container -->
+                    <div style="margin-top: 35px; position: relative; height: 180px; display: flex; align-items: flex-end; margin-left: 5px;">
+                         <video id="hero-video-devan" src="https://res.cloudinary.com/dam86kngr/video/upload/v1777058794/sad_2_dmysls.mp4" muted playsinline style="width: 145px; mix-blend-mode: multiply;"></video>
+                    </div>
+                </div>
+
+                <!-- Right side -->
+                <div style="width: 175px; display: flex; flex-direction: column; gap: 12px; z-index: 10;">
+                    <!-- Level Card -->
+                    <div style="background: white; border-radius: 16px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <p style="font-size: 0.75rem; font-weight: 800; color: #1E293B;">Level 2 - Beginner <i data-lucide="shield" style="width: 12px; height: 12px; color: #1E293B;"></i></p>
+                            <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: #94A3B8;"></i>
+                        </div>
+                        <div style="height: 4px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin-bottom: 6px;">
+                            <div style="width: 12.5%; height: 100%; background: #EF4444;"></div>
+                        </div>
+                        <p style="font-size: 0.6rem; color: #64748B; font-weight: 600;">150 / 1,200 XP</p>
+                    </div>
+
+                    <!-- Avatar Status Card -->
+                    <div style="background: #FFE4E6; border-radius: 16px; padding: 16px; color: #1E293B; box-shadow: 0 8px 16px rgba(225, 29, 72, 0.1);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div>
+                                <p style="font-size: 0.65rem; font-weight: 600; opacity: 0.95; margin-bottom: 4px; color: #475569;">Your Avatar Status</p>
+                                <h4 style="font-size: 0.9rem; font-weight: 800; line-height: 1.2; color: #E11D48;">Needs<br>Attention</h4>
+                            </div>
+                            <div style="width: 38px; height: 38px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #EF4444; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                                <i data-lucide="frown" style="width: 22px; height: 22px;"></i>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.65rem; opacity: 0.95; line-height: 1.35; font-weight: 500; color: #475569;">Your savings and pension progress are low.<br><br>Start saving to build a stronger future.</p>
+                    </div>
+
+                    <!-- 3 Pills (Shop, Rewards, Learn) -->
+                    <div style="display: flex; gap: 8px;">
+                        <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                            <div style="width: 28px; height: 28px; background: #FEE2E2; color: #EF4444; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="shopping-bag" style="width: 14px;"></i></div>
+                            <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B;">Shop</p>
+                        </div>
+                        <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                            <div style="width: 28px; height: 28px; background: #F3E8FF; color: #9333EA; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="gift" style="width: 14px;"></i></div>
+                            <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B;">Rewards</p>
+                        </div>
+                        <div style="flex: 1; background: white; border-radius: 12px; padding: 8px 2px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                            <div style="width: 28px; height: 28px; background: #EFF6FF; color: #3B82F6; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><i data-lucide="graduation-cap" style="width: 14px;"></i></div>
+                            <p style="font-size: 0.55rem; font-weight: 600; color: #1E293B; line-height: 1.1;">Learn<br>3rd Pillar</p>
+                        </div>
+                    </div>
+
+                    <!-- Falling Behind Alert (Compact) -->
+                    <div style="background: #FEF2F2; border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02); border: 1px solid rgba(239, 68, 68, 0.2);">
+                        <div style="width: 24px; height: 24px; background: #FECACA; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i data-lucide="shield-alert" style="width: 12px; height: 12px; color: #B91C1C;"></i>
+                        </div>
+                        <div>
+                            <h5 style="font-size: 0.6rem; font-weight: 800; color: #B91C1C; margin-bottom: 1px;">Falling behind</h5>
+                            <p style="font-size: 0.45rem; color: #7F1D1D; opacity: 0.9; line-height: 1.2; font-weight: 500;">Spent €85.60 more than saved this week.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Cards Row -->
+            <div style="display: flex; gap: 12px; padding: 0 20px 20px;">
+                <!-- This Month You Saved -->
+                <div style="flex: 1; background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+                    <p style="font-size: 0.65rem; font-weight: 600; color: #64748B; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">This Month You Saved <i data-lucide="info" style="width: 10px; height: 10px;"></i></p>
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: #1E293B; margin-bottom: 12px; letter-spacing: -0.5px;">€15.00</h3>
+                    <p style="font-size: 0.75rem; color: #EF4444; font-weight: 700; display: flex; align-items: center; gap: 4px;"><i data-lucide="arrow-down" style="width: 12px; height: 12px;"></i> 78%</p>
+                    <p style="font-size: 0.6rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">vs last month</p>
+                </div>
+                
+                <!-- 3rd Pension Pillar -->
+                <div style="flex: 1; background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden;">
+                    <p style="font-size: 0.65rem; font-weight: 600; color: #64748B; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">3rd Pension Pillar <i data-lucide="info" style="width: 10px; height: 10px;"></i></p>
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: #1E293B; margin-bottom: 12px; letter-spacing: -0.5px;">€320.00</h3>
+                    <p style="font-size: 0.6rem; color: #64748B; font-weight: 500;">Projected at 60</p>
+                    <p style="font-size: 0.75rem; font-weight: 800; color: #1E293B; margin-top: 2px;">€12,000.00</p>
+                    
+                    <!-- Fake graph Red -->
+                    <svg style="position: absolute; right: 0; bottom: 0; width: 100px; height: 60px;" viewBox="0 0 100 60" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="gradred" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(239, 68, 68, 0.25)" />
+                                <stop offset="100%" stop-color="rgba(239, 68, 68, 0)" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M0,20 L10,22 L20,30 L30,28 L40,40 L50,38 L60,50 L70,55 L80,52 L90,60 L100,55 L100,60 L0,60 Z" fill="url(#gradred)"></path>
+                        <path d="M0,20 L10,22 L20,30 L30,28 L40,40 L50,38 L60,50 L70,55 L80,52 L90,60 L100,55" fill="none" stroke="#EF4444" stroke-width="2.5"></path>
+                        <circle cx="100" cy="55" r="3" fill="#EF4444" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
         <!-- Invest CTA -->
         <a href="invest.html" style="text-decoration: none;">
             <div style="margin: 0 16px 16px; background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; color: white; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);">
@@ -267,7 +477,7 @@
                     <h5>Skip this €8.50</h5>
                     <div class="nudge-gain">€204 🌱</div>
                     <p style="font-size: 0.65rem; color: var(--text-muted);">in 10 years</p>
-                    <button class="nudge-btn"><i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i></button>
+                    <button class="nudge-btn" onclick="window.location.href='success.html'"><i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i></button>
                 </div>
             </div>
         </div>
@@ -384,6 +594,52 @@
         
         // Start the high-speed count-up
         setTimeout(countUp, 500);
+
+        // Video Looping logic for both videos
+        const heroVideo = document.getElementById('hero-video');
+        if(heroVideo) {
+            heroVideo.addEventListener('ended', () => {
+                setTimeout(() => { heroVideo.play(); }, 4000);
+            });
+            heroVideo.play();
+        }
+
+        const heroVideoDevan = document.getElementById('hero-video-devan');
+        if(heroVideoDevan) {
+            heroVideoDevan.addEventListener('ended', () => {
+                setTimeout(() => { heroVideoDevan.play(); }, 4000);
+            });
+        }
+
+        // Side Menu Logic
+        function closeMenu() {
+            document.getElementById('side-menu-overlay').style.opacity = '0';
+            document.getElementById('side-menu').style.left = '-280px';
+            setTimeout(() => {
+                document.getElementById('side-menu-overlay').style.display = 'none';
+            }, 300);
+        }
+
+        function switchProfile(profile) {
+            if (profile === 'raghav') {
+                document.getElementById('profile-raghav').style.display = 'block';
+                document.getElementById('profile-devan').style.display = 'none';
+                heroVideo.currentTime = 0;
+                heroVideo.play();
+                if(heroVideoDevan) heroVideoDevan.pause();
+            } else if (profile === 'devan') {
+                document.getElementById('profile-raghav').style.display = 'none';
+                document.getElementById('profile-devan').style.display = 'block';
+                if(heroVideoDevan) {
+                    heroVideoDevan.currentTime = 0;
+                    heroVideoDevan.play();
+                }
+                heroVideo.pause();
+            }
+            closeMenu();
+            // Optional: Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     </script>
 </body>
 </html>

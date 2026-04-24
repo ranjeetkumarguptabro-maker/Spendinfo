@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=430, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SpendSense | Success</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.10/dist/dotlottie-wc.js" type="module"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #FAFAFF;
+            --primary: #6366F1;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --success: #10B981;
+            --success-bg: #DCFCE7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg-light);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Hero Checkmark */
+        .hero-animation {
+            width: 170px;
+            height: 170px;
+            margin: 20px auto 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Headings */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 8px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #475569;
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        .subtitle span {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Card 1: Amount Saved */
+        .c1-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .wallet-icon {
+            width: 64px;
+            height: 64px;
+            background: #E8F5E9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 4px solid #F0FDF4;
+        }
+        .c1-info { flex: 1; }
+        .c1-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .c1-label { font-size: 0.85rem; color: #475569; font-weight: 600; }
+        .c1-badge { background: #DCFCE7; color: #166534; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; }
+        .c1-amount { font-size: 2rem; font-weight: 800; color: var(--success); margin-bottom: 4px; letter-spacing: -1px; }
+        .c1-desc { font-size: 0.8rem; color: #64748B; font-weight: 500; }
+        .c1-desc span { color: var(--success); font-weight: 700; }
+
+        /* Card 2: Growth */
+        .c2-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .c2-left { width: 55%; position: relative; z-index: 2; }
+        .c2-label { font-size: 0.95rem; font-weight: 700; color: #1E293B; margin-bottom: 8px; }
+        .c2-amount { font-size: 2.6rem; font-weight: 800; color: var(--success); margin-bottom: 4px; letter-spacing: -1px; line-height: 1; }
+        .c2-time { font-size: 1.1rem; font-weight: 700; color: var(--success); margin-bottom: 12px; }
+        .c2-desc { font-size: 0.75rem; color: #64748B; line-height: 1.4; font-weight: 500; }
+        .c2-image {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            width: 140px;
+            height: 160px;
+            z-index: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+        }
+        .c2-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Card 3: Summary */
+        .c3-title { font-size: 0.95rem; font-weight: 700; color: #1E293B; margin-bottom: 16px; }
+        .c3-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .stat-icon { width: 24px; height: 24px; color: var(--success); margin-bottom: 8px; }
+        .stat-label { font-size: 0.65rem; color: #64748B; font-weight: 600; margin-bottom: 4px; }
+        .stat-value { font-size: 0.9rem; font-weight: 800; color: var(--success); }
+        .c3-footer {
+            background: #F0FDF4;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #166534;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            color: #64748B;
+            text-decoration: none;
+            z-index: 10;
+        }
+
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="close-btn">
+        <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+    </a>
+
+    <div class="hero-animation">
+        <dotlottie-wc src="https://lottie.host/59e3659f-aff0-46ca-8b1f-cfbdbd77ba57/vZ4O91NWGH.lottie" style="width: 170px; height: 170px;" autoplay loop></dotlottie-wc>
+    </div>
+
+    <h1>Great choice!</h1>
+    <p class="subtitle">
+        You skipped the €8.50 burger and<br>
+        <span>saved it for your future.</span>
+    </p>
+
+    <!-- Card 1 -->
+    <div class="card">
+        <div class="c1-content">
+            <div class="wallet-icon">
+                <i data-lucide="wallet" style="width: 32px; height: 32px; color: var(--success); fill: var(--success);"></i>
+            </div>
+            <div class="c1-info">
+                <div class="c1-top">
+                    <div class="c1-label">Amount saved</div>
+                    <div class="c1-badge">Today</div>
+                </div>
+                <div class="c1-amount">€8.50</div>
+                <div class="c1-desc">Added to your <span>Savings Wallet</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card">
+        <div class="c2-content">
+            <div class="c2-left">
+                <div class="c2-label">This can grow to</div>
+                <div class="c2-amount">€204.00</div>
+                <div class="c2-time">in 10 years</div>
+                <div class="c2-desc">Assuming 6% average annual return</div>
+            </div>
+            <div class="c2-image">
+                <!-- Fallback if jar3.png isn't exactly the plant one, it still looks good as a jar -->
+                <img src="pension_jar_refined-Photoroom.png" alt="Growth Jar">
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card">
+        <div class="c3-title">Your Savings Summary</div>
+        <div class="c3-grid">
+            <div class="stat-item">
+                <i data-lucide="wallet" class="stat-icon"></i>
+                <div class="stat-label">Total Saved</div>
+                <div class="stat-value">€17.80</div>
+            </div>
+            <div class="stat-item">
+                <i data-lucide="trending-up" class="stat-icon"></i>
+                <div class="stat-label">Future Value (10 Yrs)</div>
+                <div class="stat-value">€427.20</div>
+            </div>
+            <div class="stat-item">
+                <i data-lucide="gift" class="stat-icon"></i>
+                <div class="stat-label">Total Rewards</div>
+                <div class="stat-value">320 pts</div>
+            </div>
+        </div>
+        <div class="c3-footer">
+            <i data-lucide="leaf" style="width: 14px; height: 14px;"></i>
+            Small choices today, secure your tomorrow.
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
