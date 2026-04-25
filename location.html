@@ -3,510 +3,1221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=430, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SpendSense | Smart Location</title>
+    <title>SpendSense | Location</title>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-light: #F8FAFC;
-            --panel-white: #FFFFFF;
-            --primary: #6366F1;
-            --success: #10B981;
-            --text-main: #1E293B;
-            --text-muted: #64748B;
-            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05);
-            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.08);
-        }
+/* ═══════════════════════ BASE ═══════════════════════ */
+:root {
+    --bg:      #F8FAFC;
+    --primary: #6366F1;
+    --green:   #10B981;
+    --text:    #1E293B;
+    --muted:   #64748B;
+    --sh-sm:   0 2px 10px rgba(0,0,0,0.06);
+    --sh-md:   0 8px 22px rgba(0,0,0,0.09);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+    font-family:'Inter',sans-serif;
+    background:var(--bg); color:var(--text);
+    width:430px; margin:0 auto;
+    min-height:100vh; overflow-x:hidden;
+}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-light); 
-            color: var(--text-main);
-            width: 430px;
-            margin: 0 auto;
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-        }
 
-        /* Map Section */
-        .map-section {
-            height: 400px;
-            position: relative;
-            z-index: 1;
-            background: #E2E8F0;
-        }
-        #map { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
-        
-        .leaflet-tile-container img { outline: 1px solid transparent; }
+/* ═══════════════════════ MAP (hero) ═══════════════════════ */
+.map-section { position:relative; height:300px; }
+#map { width:100%; height:100%; }
 
-        .header { display: flex; justify-content: flex-end; z-index: 1001; position: relative; padding: 20px; pointer-events: none; }
-        .header > * { pointer-events: auto; }
-        .icon-btn { width: 44px; height: 44px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.05); color: #1E293B; cursor: pointer; box-shadow: var(--shadow-md); transition: transform 0.2s; }
-        .icon-btn:active { transform: scale(0.9); }
+/* Floor selector — right overlay */
+.floor-sel {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    z-index:500; background:white; border-radius:12px;
+    box-shadow:var(--sh-md); border:1px solid rgba(0,0,0,0.05);
+    overflow:hidden;
+}
+.floor-btn {
+    display:flex; align-items:center; justify-content:center;
+    width:33px; height:33px;
+    font-size:0.76rem; font-weight:800; color:var(--muted);
+    border:none; background:transparent; cursor:pointer;
+    border-bottom:1px solid #F1F5F9;
+}
+.floor-btn:last-child { border-bottom:none; }
+.floor-btn.active { background:var(--primary); color:white; }
 
-        /* Custom Leaflet Marker Styling */
-        .custom-venue-marker {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 280px !important;
-            margin-left: -140px !important;
-            margin-top: -110px !important;
-        }
-        .venue-pill {
-            background: #FFFFFF;
-            padding: 12px 24px;
-            border-radius: 40px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            border: 1px solid rgba(0,0,0,0.05);
-            position: relative;
-            margin-bottom: 15px;
-        }
-        .venue-pill::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-            border-top: 10px solid #FFFFFF;
-        }
-        .v-logo { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: white; }
-        .v-logo img { width: 110%; height: 110%; object-fit: contain; }
-        .v-info h6 { font-size: 1.1rem; font-weight: 800; color: #1E293B; margin-bottom: 2px; }
-        .v-info p { font-size: 0.8rem; color: #64748B; }
+/* View as list — bottom-left overlay */
+.view-list {
+    position:absolute; bottom:12px; left:12px; z-index:500;
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,0.93); backdrop-filter:blur(8px);
+    border:1px solid rgba(0,0,0,0.06); border-radius:20px;
+    padding:8px 14px; font-family:inherit;
+    font-size:0.77rem; font-weight:700; color:var(--text);
+    cursor:pointer; box-shadow:var(--sh-sm);
+}
 
-        .pulse-pin-container {
-            width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center;
-        }
-        .pulse-circle {
-            position: absolute; width: 100%; height: 100%; border: 2px solid var(--primary); border-radius: 50%; animation: pulse 2s infinite;
-        }
-        .pin-inner { width: 12px; height: 12px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 15px var(--primary); z-index: 2; border: 2px solid white; }
-        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3); opacity: 0; } }
+/* Hide Leaflet shadow */
+.leaflet-shadow-pane { display:none !important; }
+.leaflet-marker-shadow { display:none !important; }
 
-        /* Drawer Panel - Light Mode */
-        .drawer {
-            position: relative;
-            background: var(--bg-light);
-            border-top-left-radius: 32px;
-            border-top-right-radius: 32px;
-            padding: 24px 20px 120px;
-            z-index: 20;
-            margin-top: -30px;
-        }
+/* Refresh button */
+.map-refresh {
+    position:absolute; top:14px; right:14px; z-index:500;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(8px);
+    border:1px solid rgba(0,0,0,0.07);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    font-size:1rem;
+}
 
-        .greeting h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; color: #1E293B; }
-        .greeting p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; }
+/* ── You are here: callout card + arrow + circle (all one marker) ── */
+.you-callout {
+    display:flex; flex-direction:column; align-items:center;
+    margin-left:-110px; margin-top:-184px;   /* anchor = center of circle */
+}
+.you-card {
+    background:white; border-radius:22px;
+    padding:10px 18px 10px 10px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.13);
+    min-width:200px; pointer-events:none;
+}
+.you-card-logo {
+    width:52px; height:52px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex-shrink:0;
+}
+.you-card-logo img { width:100%; height:100%; object-fit:contain; }
+.you-card-name { font-size:0.97rem; font-weight:800; color:var(--text); margin-bottom:2px; }
+.you-card-sub  { font-size:0.73rem; color:var(--muted); font-weight:500; }
+.you-arrow {
+    width:0; height:0;
+    border-left:11px solid transparent;
+    border-right:11px solid transparent;
+    border-top:13px solid white;
+    margin-top:-1px;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,0.08));
+}
+.you-pin {
+    width:84px; height:84px; border-radius:50%;
+    border:2.5px solid rgba(99,102,241,0.78);
+    background:rgba(99,102,241,0.13);
+    display:flex; align-items:center; justify-content:center;
+    margin-top:4px;
+}
+.you-center {
+    width:14px; height:14px; border-radius:50%;
+    background:#6366F1; border:3px solid white;
+    box-shadow:0 0 0 2px rgba(99,102,241,0.35);
+}
 
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-        .stat-card { background: #FFFFFF; padding: 16px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.04); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
-        .stat-card .icon-circle { width: 32px; height: 32px; background: #EEF2FF; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--primary); }
-        .stat-card h5 { font-size: 1.25rem; font-weight: 800; margin-bottom: 2px; color: #1E293B; position: relative; z-index: 2; }
-        .stat-card p { font-size: 0.8rem; color: var(--text-muted); position: relative; z-index: 2; }
-        .mini-graph { position: absolute; bottom: 0; left: 0; right: 0; height: 40px; z-index: 1; }
+/* ═══════════════════════ STATS SECTION ═══════════════════════ */
+.stats-section { background:white; padding:18px 20px 16px; border-bottom:1px solid #F1F5F9; }
+.stats-greeting { font-size:1.3rem; font-weight:800; color:var(--text); margin-bottom:2px; }
+.stats-sub { font-size:0.82rem; color:var(--muted); font-weight:500; margin-bottom:14px; }
+.stat-cards { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.stat-card { background:#F8FAFC; border-radius:18px; padding:15px 15px 13px; border:1.5px solid #F1F5F9; overflow:hidden; }
+.sc-ico { margin-bottom:10px; }
+.sc-val { font-size:1.22rem; font-weight:900; color:var(--text); margin-bottom:2px; }
+.sc-lbl { font-size:0.71rem; font-weight:500; color:var(--muted); line-height:1.3; }
+.sc-bar { height:3px; border-radius:2px; margin-top:11px; }
+.sc-bar.indigo { background:linear-gradient(90deg,var(--primary),rgba(99,102,241,0.15)); }
+.sc-bar.green  { background:linear-gradient(90deg,var(--green),rgba(16,185,129,0.15)); }
+.m-pin {
+    display:flex; flex-direction:column; align-items:center;
+    width:44px !important; margin-left:-22px !important; margin-top:-50px !important;
+    cursor:pointer;
+}
+.m-pin-bub {
+    width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.95rem;
+    box-shadow:0 3px 10px rgba(0,0,0,.18); border:2.5px solid white;
+    overflow:hidden; transition:opacity .3s, transform .3s;
+}
+.m-pin-bub img { width:100%; height:100%; object-fit:contain; }
+.m-pin-tail { width:2px; height:8px; background:rgba(0,0,0,.2); }
 
-        .average-banner {
-            background: #F8F9FE;
-            padding: 16px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(99, 102, 241, 0.08);
-        }
-        .avg-icon { width: 40px; height: 40px; background: #EEF2FF; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; }
-        .avg-info h6 { font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 2px; }
-        .avg-info span { color: var(--primary); font-weight: 800; }
-        .avg-info p { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+/* ═══════════════════════ CATEGORY PILLS STRIP ═══════════════════════ */
+.cat-strip { background:white; padding:13px 0; border-bottom:1px solid #F1F5F9; }
+.cat-scrl {
+    display:flex; gap:9px; padding:0 20px;
+    overflow-x:auto; scrollbar-width:none;
+}
+.cat-scrl::-webkit-scrollbar { display:none; }
+.cat-pill {
+    flex-shrink:0; display:flex; align-items:center; gap:7px;
+    background:#F8FAFC; border:1.5px solid #E2E8F0;
+    border-radius:22px; padding:8px 15px;
+    font-size:0.79rem; font-weight:600; color:var(--muted);
+    cursor:pointer; transition:all .2s; user-select:none;
+}
+.cat-pill .cp-ico {
+    width:20px; height:20px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center; font-size:0.78rem;
+}
+.cat-pill.on { border-color:var(--primary); color:var(--primary); background:white; }
 
-        /* Wealth Nudge Card - New Style */
-        .nudge-card {
-            background: #F1F9F6;
-            padding: 28px;
-            border-radius: 32px;
-            position: relative;
-            margin-bottom: 20px;
-            overflow: visible;
-        }
-        .nudge-content h4 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; color: #1E293B; display: flex; align-items: center; gap: 8px; }
-        .nudge-content p { font-size: 1rem; color: #475569; line-height: 1.4; margin-bottom: 24px; max-width: 55%; }
-        .wealth-display { margin-bottom: 24px; }
-        .wealth-display .label { font-size: 1rem; color: #059669; font-weight: 700; display: block; margin-bottom: 4px; }
-        .wealth-display .amount { font-size: 3rem; font-weight: 900; color: #059669; line-height: 1; }
-        .wealth-display .duration { font-size: 1rem; color: #059669; font-weight: 600; }
+/* ═══════════════════════ AVERAGE BANNER ═══════════════════════ */
+.avg-banner {
+    display:flex; align-items:center; gap:13px;
+    background:white; padding:14px 20px;
+    border-bottom:1px solid #F1F5F9; cursor:pointer;
+}
+.avg-ico {
+    width:40px; height:40px; background:#EEF2FF; border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--primary); flex-shrink:0;
+}
+.avg-txt { flex:1; }
+.avg-txt h6 { font-size:0.9rem; font-weight:700; color:var(--text); margin-bottom:2px; }
+.avg-txt h6 b { color:var(--primary); font-weight:800; }
+.avg-txt p { font-size:0.75rem; color:var(--muted); font-weight:500; }
 
-        /* Jar and Labels */
-        .jar-container { position: absolute; right: -10px; top: 70px; width: 190px; z-index: 5; }
-        .jar-container img { width: 100%; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.1)); }
-        
-        .floating-label {
-            position: absolute; background: white; padding: 8px 12px; border-radius: 14px; box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; z-index: 10;
-        }
-        .label-today { top: 50px; left: -10px; }
-        .label-today span { font-size: 0.7rem; color: #64748B; font-weight: 600; }
-        .label-today b { font-size: 0.95rem; color: #1E293B; font-weight: 800; }
+/* ═══════════════════════ CONTENT AREA ═══════════════════════ */
+.content { background:var(--bg); padding:22px 20px 130px; }
 
-        .footer-pill { background: #E6F4EE; padding: 12px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #065F46; font-size: 0.85rem; font-weight: 700; margin-top: 20px; }
+/* ─── section bar ─── */
+.sec-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.sec-bar h3 { font-size:1.02rem; font-weight:800; color:var(--text); }
+.sec-r { display:flex; align-items:center; gap:8px; }
+.sort-btn {
+    display:flex; align-items:center; gap:5px;
+    font-size:0.77rem; font-weight:600; color:var(--muted);
+    background:white; border:1px solid #E2E8F0; border-radius:20px;
+    padding:6px 12px; cursor:pointer; font-family:inherit;
+}
+.add-btn {
+    display:flex; align-items:center; gap:5px;
+    font-size:0.77rem; font-weight:700; color:var(--green);
+    background:#ECFDF5; border:1.5px solid rgba(16,185,129,.2);
+    border-radius:20px; padding:6px 12px; cursor:pointer; font-family:inherit;
+}
 
-        /* Buttons */
-        .action-btns { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
-        .btn-primary { 
-            background: #10B981; 
-            color: white; border: none; padding: 22px; border-radius: 20px; font-weight: 800; font-size: 1.1rem; 
-            display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
-            width: 100%; position: relative; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
-        }
-        .btn-primary .icon-p { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.2); border-radius: 50%; }
-        .pts-badge { background: #FDE68A; color: #92400E; font-size: 0.8rem; padding: 6px 12px; border-radius: 12px; font-weight: 800; margin-left: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        
-        .btn-outline {
-            background: white; border: 1px solid #E2E8F0; color: #1E293B; padding: 20px; border-radius: 20px; font-weight: 800; font-size: 1.05rem; cursor: pointer; width: 100%;
-        }
+/* ═══════════════════════ NEARBY CARD (compact list style) ═══════════════════════ */
+.nc {
+    background:white; border-radius:18px;
+    border:1.5px solid #F1F5F9; margin-bottom:12px;
+    overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    transition:box-shadow .2s, border-color .2s;
+}
+.nc.open { border-color:rgba(99,102,241,.18); box-shadow:0 6px 22px rgba(99,102,241,.1); }
 
-        /* Streak Card */
-        .streak-card {
-            background: #F5F3FF;
-            padding: 24px;
-            border-radius: 32px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border: 1px solid rgba(99, 102, 241, 0.05);
-        }
-        .streak-icon { width: 56px; height: 56px; background: #6366F1; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
-        .streak-info h4 { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; color: #1E293B; }
-        .streak-info p { font-size: 0.85rem; color: #475569; line-height: 1.4; margin-bottom: 12px; }
-        .streak-info p b { color: #6366F1; }
-        .streak-steps { display: flex; align-items: center; gap: 10px; }
-        .step { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #94A3B8; background: white; }
-        .step.done { background: #10B981; border-color: #10B981; color: white; }
-        .step-dots { color: #CBD5E1; font-weight: 900; }
-        .streak-status { font-size: 0.8rem; color: #64748B; font-weight: 600; margin-top: 10px; }
+.nc-top { display:flex; align-items:center; gap:14px; padding:15px 16px; cursor:pointer; user-select:none; }
 
-        .nav-bar {
-            position: fixed;
-            bottom: 0; width: 430px; height: 85px;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(12px);
-            display: flex; justify-content: space-around; align-items: center;
-            border-top: 1px solid rgba(0,0,0,0.05);
-            padding: 0 20px 20px;
-            z-index: 100;
-        }
-        .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); text-decoration: none; }
-        .nav-tab.active { color: var(--primary); }
-        .nav-tab i { width: 24px; height: 24px; }
-        .nav-tab span { font-size: 0.65rem; font-weight: 600; }
-        .nav-special { width: 56px; height: 56px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; margin-top: -40px; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4); border: 4px solid var(--bg-light); }
+.nc-logo {
+    width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; flex-shrink:0; overflow:hidden;
+}
+.nc-logo img { width:100%; height:100%; object-fit:contain; }
+
+.nc-body { flex:1; min-width:0; }
+
+.nc-name-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px; }
+.nc-name { font-size:1rem; font-weight:800; color:var(--text); }
+
+/* category pill variants */
+.cpill { font-size:0.67rem; font-weight:700; padding:3px 10px; border-radius:20px; white-space:nowrap; }
+.cp-food     { color:#C2410C; background:#FFF7ED; }
+.cp-fashion  { color:#4338CA; background:#EEF2FF; }
+.cp-beauty   { color:#BE185D; background:#FDF2F8; }
+.cp-grocery  { color:#065F46; background:#ECFDF5; }
+.cp-home     { color:#7C3AED; background:#FAF5FF; }
+.cp-elec     { color:#0369A1; background:#F0F9FF; }
+.cp-transport{ color:#B45309; background:#FFFBEB; }
+.cp-market   { color:#6D28D9; background:#F5F3FF; }
+
+.nc-meta {
+    display:flex; align-items:center; gap:5px;
+    font-size:0.74rem; color:var(--muted); font-weight:500; margin-bottom:5px;
+}
+.mdot { width:3px; height:3px; border-radius:50%; background:#CBD5E1; }
+
+.nc-stats-row {
+    display:flex; align-items:center; gap:5px;
+    font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:5px;
+}
+.nsr-item { display:flex; align-items:center; gap:3px; }
+.nc-pension { font-size:0.74rem; color:#059669; font-weight:600; line-height:1.3; }
+
+.nc-right {
+    display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;
+}
+.expand-circ {
+    width:28px; height:28px; border-radius:50%;
+    border:1.5px solid #E2E8F0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); transition:all .25s;
+}
+.nc.open .expand-circ {
+    background:#EEF2FF;
+    border-color:rgba(99,102,241,.3); color:var(--primary);
+}
+.boost-tag {
+    background:#EEF2FF; color:var(--primary);
+    font-size:0.64rem; font-weight:700; padding:4px 10px;
+    border-radius:20px; white-space:nowrap;
+}
+
+/* ═══════════════════════ ACTIVITY CARD (screenshot 1 style) ═══════════════════════ */
+.ac {
+    background:white; border-radius:20px;
+    border:1.5px solid #F1F5F9; margin-bottom:11px;
+    overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    transition:box-shadow .2s, border-color .2s;
+}
+.ac.open { border-color:rgba(99,102,241,.15); box-shadow:0 6px 20px rgba(99,102,241,.09); }
+
+.ac-top { display:flex; align-items:center; gap:13px; padding:14px 16px; cursor:pointer; user-select:none; }
+
+.ac-logo {
+    width:50px; height:50px; border-radius:15px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; flex-shrink:0; overflow:hidden;
+}
+.ac-logo img { width:100%; height:100%; object-fit:contain; }
+
+.ac-body { flex:1; min-width:0; }
+.ac-name-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+.ac-name { font-size:0.94rem; font-weight:800; color:var(--text); }
+
+/* type badges */
+.tbadge { font-size:0.61rem; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+.tb-online  { color:#4338CA; background:#EEF2FF; }
+.tb-manual  { color:#64748B; background:#F1F5F9; }
+.tb-instore { color:#065F46; background:#ECFDF5; }
+
+.ac-meta {
+    display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+    font-size:0.74rem; color:var(--muted); font-weight:500; margin-bottom:5px;
+}
+.ac-pension { font-size:0.73rem; color:#059669; font-weight:600; }
+
+.ac-right { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; padding-left:8px; }
+.ac-amount { font-size:0.98rem; font-weight:800; color:var(--text); }
+.ac-boost { background:#EEF2FF; color:var(--primary); font-size:0.61rem; font-weight:700; padding:4px 9px; border-radius:10px; white-space:nowrap; }
+.ac-chev { color:#CBD5E1; }
+.ac.open .ac-chev { transform:rotate(180deg); color:var(--primary); }
+
+/* ═══════════════════════ SHARED NUDGE PANEL ═══════════════════════ */
+.nudge-panel { max-height:0; overflow:hidden; transition:max-height .4s cubic-bezier(.4,0,.2,1); }
+.nudge-panel.open { max-height:650px; }
+.nudge-inner { padding:0 16px 18px; }
+
+.nudge-card {
+    background:linear-gradient(150deg,#EDFAF3,#D1FAE5);
+    padding:22px; border-radius:22px;
+    position:relative; margin-bottom:12px;
+}
+.nudge-flex { display:flex; justify-content:space-between; align-items:flex-start; }
+.nudge-text { flex:1; padding-right:8px; }
+.nudge-text h4 { font-size:1.18rem; font-weight:800; color:var(--text); margin-bottom:8px; }
+.nudge-text p { font-size:0.86rem; color:#475569; line-height:1.4; margin-bottom:14px; }
+.wlth .lbl { font-size:0.82rem; color:#059669; font-weight:700; display:block; margin-bottom:2px; }
+.wlth .big { font-size:2.45rem; font-weight:900; color:#059669; line-height:1; }
+.wlth .dur { font-size:0.85rem; color:#059669; font-weight:600; }
+.jar-col {
+    position:relative; width:115px; flex-shrink:0;
+    display:flex; align-items:flex-end; justify-content:center;
+}
+.jar-col img { width:100px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.1)); }
+.j-today {
+    position:absolute; top:0; left:0;
+    background:white; padding:5px 9px; border-radius:11px;
+    box-shadow:0 4px 12px rgba(0,0,0,.09);
+    font-size:0.78rem; font-weight:800;
+    display:flex; flex-direction:column; align-items:center;
+}
+.j-today span { font-size:0.59rem; color:#64748B; font-weight:600; }
+.j-future {
+    position:absolute; bottom:6px; right:-6px;
+    background:#059669; color:white; padding:5px 9px; border-radius:11px;
+    font-size:0.69rem; font-weight:800;
+    display:flex; flex-direction:column; align-items:center;
+    box-shadow:0 4px 10px rgba(5,150,105,.3);
+}
+.j-future span { font-size:0.57rem; font-weight:600; opacity:.85; }
+.nudge-foot {
+    background:#D1FAE5; padding:9px 14px; border-radius:13px; margin-top:14px;
+    display:flex; align-items:center; gap:8px;
+    color:#065F46; font-size:0.78rem; font-weight:700;
+}
+
+.act-btns { display:flex; flex-direction:column; gap:9px; }
+.btn-green {
+    background:var(--green); color:white; border:none;
+    padding:17px; border-radius:17px; font-family:inherit;
+    font-weight:800; font-size:0.93rem;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    cursor:pointer; width:100%;
+    box-shadow:0 4px 14px rgba(16,185,129,.25); transition:transform .15s;
+}
+.btn-green:active { transform:scale(.98); }
+.ico-wrap { width:22px; height:22px; background:rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.pts { background:#FDE68A; color:#92400E; font-size:0.71rem; padding:5px 11px; border-radius:10px; font-weight:800; margin-left:auto; }
+.btn-wht {
+    background:white; border:1.5px solid #E2E8F0; color:var(--text);
+    padding:14px; border-radius:17px; font-family:inherit;
+    font-weight:700; font-size:0.9rem; cursor:pointer; width:100%; transition:background .15s;
+}
+.btn-wht:active { background:#F8FAFC; }
+
+/* ═══════════════════════ FILTER CHIPS (activity section) ═══════════════════════ */
+.filt-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; margin-bottom:14px; scrollbar-width:none; }
+.filt-row::-webkit-scrollbar { display:none; }
+.fchip {
+    flex-shrink:0; background:white; border:1.5px solid #E2E8F0;
+    border-radius:20px; padding:6px 13px;
+    font-family:inherit; font-size:0.75rem; font-weight:600; color:var(--muted);
+    cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.fchip.on { background:var(--primary); color:white; border-color:var(--primary); }
+
+/* ═══════════════════════ DIVIDER ═══════════════════════ */
+.divider { height:2px; background:rgba(0,0,0,0.04); border-radius:2px; margin:6px 0 22px; }
+
+/* ═══════════════════════ CAN'T FIND ═══════════════════════ */
+.cant-find {
+    display:flex; align-items:center; justify-content:space-between;
+    background:white; border-radius:18px; padding:15px 18px;
+    margin-top:8px; border:1px solid #F1F5F9; box-shadow:var(--sh-sm);
+}
+.cf-l { display:flex; align-items:center; gap:12px; }
+.cf-ico { width:38px; height:38px; background:#EEF2FF; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--primary); }
+.cf-l h6 { font-size:0.83rem; font-weight:700; color:var(--text); margin-bottom:2px; }
+.cf-l p  { font-size:0.71rem; color:var(--muted); }
+.cf-btn { background:white; border:1.5px solid var(--primary); color:var(--primary); padding:8px 14px; border-radius:13px; font-family:inherit; font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+
+/* ═══════════════════════ EMPTY STATE ═══════════════════════ */
+.empty { text-align:center; padding:28px 20px; background:white; border-radius:18px; border:1.5px dashed #E2E8F0; margin-bottom:12px; }
+.empty span { font-size:1.8rem; display:block; margin-bottom:8px; }
+.empty p { font-size:0.81rem; color:var(--muted); font-weight:600; }
+
+/* ═══════════════════════ FAB ═══════════════════════ */
+.fab-wrap { position:fixed; bottom:95px; width:430px; left:50%; transform:translateX(-50%); display:flex; justify-content:flex-end; padding-right:20px; pointer-events:none; z-index:99; }
+.fab { pointer-events:auto; background:var(--green); color:white; border:none; border-radius:26px; padding:12px 18px; display:flex; align-items:center; gap:7px; font-family:inherit; font-weight:800; font-size:0.86rem; cursor:pointer; box-shadow:0 6px 20px rgba(16,185,129,.4); transition:transform .15s; }
+.fab:active { transform:scale(.95); }
+
+/* ═══════════════════════ NAV ═══════════════════════ */
+.nav-bar {
+    position:fixed; bottom:0; width:430px; height:82px;
+    background:rgba(255,255,255,.96); backdrop-filter:blur(12px);
+    display:flex; justify-content:space-around; align-items:center;
+    border-top:1px solid rgba(0,0,0,0.05);
+    padding:0 20px 16px; z-index:100;
+    left:50%; transform:translateX(-50%);
+}
+.nav-tab { display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); text-decoration:none; }
+.nav-tab.on { color:var(--primary); }
+.nav-tab i { width:24px; height:24px; }
+.nav-tab span { font-size:0.61rem; font-weight:600; }
+.nav-ctr { width:54px; height:54px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; margin-top:-36px; box-shadow:0 8px 20px rgba(99,102,241,.4); border:4px solid var(--bg); }
+
+/* ═══════════════════════ MODAL ═══════════════════════ */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.46); z-index:200; opacity:0; transition:opacity .3s; }
+.overlay.vis { display:block; opacity:1; }
+.sheet {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%) translateY(100%);
+    width:430px; max-height:92vh; background:white;
+    border-radius:28px 28px 0 0; z-index:201; overflow:hidden;
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+    display:flex; flex-direction:column;
+}
+.sheet.vis { transform:translateX(-50%) translateY(0); }
+.sh-bar { display:flex; justify-content:center; padding:14px 0 6px; flex-shrink:0; }
+.sh-handle { width:40px; height:4px; background:#E2E8F0; border-radius:2px; }
+.sh-head { display:flex; justify-content:space-between; align-items:center; padding:4px 24px 13px; flex-shrink:0; border-bottom:1px solid #F1F5F9; }
+.sh-head h3 { font-size:1.08rem; font-weight:800; }
+.sh-close { width:30px; height:30px; border-radius:50%; background:#F1F5F9; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:0.9rem; }
+.sh-body { overflow-y:auto; padding:18px 24px 28px; flex:1; }
+.fg { margin-bottom:15px; }
+.fl { font-size:0.77rem; font-weight:700; color:var(--muted); display:block; margin-bottom:7px; }
+.fi { width:100%; padding:12px 15px; background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; font-family:inherit; font-size:0.91rem; font-weight:600; color:var(--text); outline:none; transition:border-color .2s; -webkit-appearance:none; }
+.fi:focus { border-color:var(--primary); background:white; }
+.amt-w { position:relative; }
+.amt-pfx { position:absolute; left:15px; top:50%; transform:translateY(-50%); font-size:0.95rem; font-weight:800; color:var(--text); }
+.amt-w .fi { padding-left:28px; font-size:1.02rem; font-weight:800; }
+.pp-row { display:flex; gap:8px; flex-wrap:wrap; }
+.pp { padding:8px 15px; border-radius:20px; border:1.5px solid #E2E8F0; background:white; font-family:inherit; font-size:0.79rem; font-weight:700; color:var(--muted); cursor:pointer; transition:all .2s; }
+.pp.on { background:var(--primary); color:white; border-color:var(--primary); }
+.f-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.save-btn { width:100%; padding:16px; border:none; border-radius:16px; background:var(--green); color:white; font-family:inherit; font-size:0.93rem; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,.28); transition:transform .15s; }
+.save-btn:active { transform:scale(.98); }
+
+/* ═══════════════════════ TOAST ═══════════════════════ */
+.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:#1E293B; color:white; padding:10px 22px; border-radius:18px; font-size:0.84rem; font-weight:700; opacity:0; transition:all .3s; z-index:300; white-space:nowrap; pointer-events:none; }
+.toast.vis { opacity:1; transform:translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
 
-    <div class="map-section">
-        <div id="map"></div>
-        <header class="header">
-            <div class="header-actions">
-                <div class="icon-btn" id="refresh-btn"><i data-lucide="refresh-cw"></i></div>
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║         MAP HERO SECTION            ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="map-section">
+    <div id="map"></div>
+
+    <!-- Refresh button — top right -->
+    <button class="map-refresh" onclick="refreshLocation()">
+        <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+    </button>
+
+</div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║          STATS SECTION              ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="stats-section">
+    <h2 class="stats-greeting">Hey Raghav! 👋</h2>
+    <p class="stats-sub">Here's your visit snapshot</p>
+    <div class="stat-cards">
+        <div class="stat-card">
+            <div class="sc-ico">
+                <i data-lucide="user" style="width:24px;height:24px;color:#6366F1;"></i>
             </div>
-        </header>
+            <div class="sc-val">5 visits</div>
+            <div class="sc-lbl">in the last 30 days</div>
+            <div class="sc-bar indigo"></div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-ico">
+                <i data-lucide="wallet" style="width:24px;height:24px;color:#10B981;"></i>
+            </div>
+            <div class="sc-val">€42.50</div>
+            <div class="sc-lbl">spent in total</div>
+            <div class="sc-bar green"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║         AVERAGE BANNER              ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="avg-banner">
+    <div class="avg-ico">
+        <i data-lucide="trending-up" style="width:20px;height:20px;"></i>
+    </div>
+    <div class="avg-txt">
+        <h6>That's <b>€8.50</b> per visit on average</h6>
+        <p>Could be €1,020 in 10 years!</p>
+    </div>
+    <i data-lucide="chevron-right" style="width:18px;height:18px;color:#CBD5E1;flex-shrink:0;"></i>
+</div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║         CATEGORY PILLS             ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="cat-strip">
+    <div class="cat-scrl" id="cat-strip">
+        <div class="cat-pill on" data-cat="all">
+            <div class="cp-ico">🔲</div>All
+        </div>
+        <div class="cat-pill" data-cat="food">
+            <div class="cp-ico">🍴</div>Food & Drink
+        </div>
+        <div class="cat-pill" data-cat="clothing">
+            <div class="cp-ico">👕</div>Clothing
+        </div>
+        <div class="cat-pill" data-cat="home">
+            <div class="cp-ico">🛋️</div>Home Goods
+        </div>
+        <div class="cat-pill" data-cat="tech">
+            <div class="cp-ico">📱</div>Tech
+        </div>
+        <div class="cat-pill" data-cat="beauty">
+            <div class="cp-ico">💄</div>Beauty
+        </div>
+    </div>
+</div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║         MAIN CONTENT AREA           ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="content">
+
+    <!-- ── Nearby spending places ── -->
+    <div id="nearby-wrap">
+        <div class="sec-bar">
+            <h3>Nearby merchants</h3>
+            <div class="sec-r">
+                <button class="sort-btn">
+                    Sort: Distance <i data-lucide="chevron-down" style="width:13px;height:13px;"></i>
+                </button>
+            </div>
+        </div>
+        <div id="nearby-list"></div>
     </div>
 
-    <div class="drawer">
-        <div class="greeting">
-            <h2 id="greeting-text">Hey Raghav! 👋</h2>
-            <p id="visit-status">Here's your visit snapshot</p>
-        </div>
+    <div class="divider"></div>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="icon-circle"><i data-lucide="user" style="width: 18px;"></i></div>
-                <h5 id="stat-visits">5 visits</h5>
-                <p>in the last 30 days</p>
-                <div class="mini-graph">
-                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; height: 100%;">
-                        <defs>
-                            <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="rgba(99, 102, 241, 0.15)" />
-                                <stop offset="100%" stop-color="rgba(99, 102, 241, 0)" />
-                            </linearGradient>
-                        </defs>
-                        <path d="M0,40 L0,30 Q25,25 50,32 T100,20 L100,40 Z" fill="url(#grad1)" />
-                        <path d="M0,30 Q25,25 50,32 T100,20" fill="none" stroke="#6366F1" stroke-width="1.5" />
-                    </svg>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="icon-circle" style="color: #10B981; background: #ECFDF5;"><i data-lucide="wallet" style="width: 18px;"></i></div>
-                <h5 id="stat-spend">€42.50</h5>
-                <p>spent in total</p>
-                <div class="mini-graph">
-                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; height: 100%;">
-                        <defs>
-                            <linearGradient id="grad2" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="rgba(16, 185, 129, 0.15)" />
-                                <stop offset="100%" stop-color="rgba(16, 185, 129, 0)" />
-                            </linear.Gradient>
-                        </defs>
-                        <path d="M0,40 L0,35 Q20,30 40,32 T100,25 L100,40 Z" fill="url(#grad2)" />
-                        <path d="M0,35 Q20,30 40,32 T100,25" fill="none" stroke="#10B981" stroke-width="1.5" />
-                    </svg>
-                </div>
+    <!-- ── Recent Activity & Nearby Offers ── -->
+    <div id="activity-wrap">
+        <div class="sec-bar">
+            <h3>Recent Activity &amp; Nearby Offers</h3>
+            <div class="sec-r">
+                <button class="add-btn" onclick="openModal()">
+                    <i data-lucide="plus" style="width:13px;height:13px;"></i>
+                    Add manually
+                </button>
             </div>
         </div>
+        <div class="filt-row" id="filt-row"></div>
+        <div id="activity-list"></div>
+    </div>
 
-        <div class="average-banner">
-            <div class="avg-icon"><i data-lucide="trending-up"></i></div>
-            <div class="avg-info">
-                <h6 id="avg-text">That's <span>€8.50</span> per visit on average</h6>
-                <p id="avg-projection">Could be €1,020 in 10 years!</p>
+    <!-- ── Can't find ── -->
+    <div class="cant-find">
+        <div class="cf-l">
+            <div class="cf-ico"><i data-lucide="search" style="width:17px;height:17px;"></i></div>
+            <div>
+                <h6>Can't find a merchant?</h6>
+                <p>Search by name or add it manually.</p>
             </div>
-            <i data-lucide="chevron-right" style="width: 20px; color: #CBD5E1; margin-left: auto;"></i>
         </div>
+        <button class="cf-btn" onclick="openModal()">+ Add entry</button>
+    </div>
 
-        <div class="nudge-card">
-            <div class="nudge-content">
+</div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║           NAV BAR                   ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<nav class="nav-bar">
+    <a href="index.html"     class="nav-tab"><i data-lucide="home"></i><span>Home</span></a>
+    <a href="insight.html"   class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
+    <a href="location.html"  class="nav-tab on"><div class="nav-ctr"><i data-lucide="map-pin"></i></div></a>
+    <a href="learn.html"     class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
+    <a href="community.html" class="nav-tab"><i data-lucide="users"></i><span>Community</span></a>
+</nav>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║       MODAL – ADD EXPENSE           ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="sheet" id="sheet">
+    <div class="sh-bar"><div class="sh-handle"></div></div>
+    <div class="sh-head">
+        <h3>Add expense</h3>
+        <button class="sh-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sh-body">
+        <div class="fg">
+            <label class="fl">Merchant name *</label>
+            <input id="f-merchant" class="fi" type="text" placeholder="e.g. Rimi, IKEA, Wolt…">
+        </div>
+        <div class="fg">
+            <label class="fl">Amount *</label>
+            <div class="amt-w">
+                <span class="amt-pfx">€</span>
+                <input id="f-amount" class="fi" type="number" inputmode="decimal" placeholder="0.00" step="0.01">
+            </div>
+        </div>
+        <div class="fg">
+            <label class="fl">Category *</label>
+            <select id="f-category" class="fi">
+                <option value="">Select category…</option>
+                <option>Food & Drink</option>
+                <option>Groceries</option>
+                <option>Fashion</option>
+                <option>Beauty</option>
+                <option>Home & Furniture</option>
+                <option>Electronics</option>
+                <option>Transport</option>
+                <option>Marketplace</option>
+                <option>Other</option>
+            </select>
+        </div>
+        <div class="fg">
+            <label class="fl">Payment type</label>
+            <div class="pp-row" id="pp-pay">
+                <button class="pp on" data-v="Card">Card</button>
+                <button class="pp" data-v="Cash">Cash</button>
+                <button class="pp" data-v="Other">Other</button>
+            </div>
+        </div>
+        <div class="fg">
+            <label class="fl">Purchase type</label>
+            <div class="pp-row" id="pp-purch">
+                <button class="pp on" data-v="Offline store">Offline store</button>
+                <button class="pp" data-v="Online payment">Online payment</button>
+            </div>
+        </div>
+        <div class="f-row fg">
+            <div>
+                <label class="fl">Date</label>
+                <input id="f-date" class="fi" type="date">
+            </div>
+            <div>
+                <label class="fl">Time</label>
+                <input id="f-time" class="fi" type="time">
+            </div>
+        </div>
+        <div class="fg">
+            <label class="fl">Location / Store</label>
+            <input id="f-location" class="fi" type="text" placeholder="Optional — e.g. Riga Mall">
+        </div>
+        <div class="fg">
+            <label class="fl">Note</label>
+            <input id="f-note" class="fi" type="text" placeholder="Optional — e.g. Weekly snacks">
+        </div>
+        <button class="save-btn" onclick="saveExpense()">🌱 Save expense</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ╔══════════════════════════════════════╗ -->
+<!-- ║              SCRIPT                 ║ -->
+<!-- ╚══════════════════════════════════════╝ -->
+<script>
+/* ════════════════════════════════════════════════════════════════
+   MOCK DATA  —  swap with Revolut / notification API later
+════════════════════════════════════════════════════════════════ */
+
+/* Future-value helper (illustrative ×24 multiplier) */
+const fv = a => Math.round(a * 24);
+
+/* ── Riga locations for refresh cycling ── */
+const rigaLocations = [
+    { name:'Burger King',  sub:'Agenskalns, Riga',            coords:[56.9362,24.0754], logo:'burgerking.png', logoBg:'#FF8200', emoji:'🍔' },
+    { name:'Starbucks',    sub:'Riga Mall, Riga',              coords:[56.9368,24.0760], logo:'starbucks.png',  logoBg:'#00704A', emoji:'☕' },
+    { name:'Zara',         sub:'Alfa Shopping, Riga',          coords:[56.9300,24.0500], logo:'zara.png',       logoBg:'#F5F5F5', emoji:'👔' },
+    { name:'IKEA',         sub:'Deglava iela, Riga',           coords:[56.9500,24.1200], logo:'ikea.png',       logoBg:'#0058A3', emoji:'🏠' },
+    { name:'Douglas',      sub:'Spice Shopping, Riga',         coords:[56.9158,24.0470], logo:'douglas.png',    logoBg:'#B2DFDB', emoji:'💄' },
+    { name:'Wolt',         sub:'Old Town, Riga',               coords:[56.9490,24.1060], logo:'wolt.png',       logoBg:'#009DE0', emoji:'🍔' },
+    { name:'AliExpress',   sub:'Berga Bazārs, Riga',           coords:[56.9520,24.1140], logo:'aliexpress.png', logoBg:'#FF6A00', emoji:'📦' },
+];
+let currentLocIdx = 0;
+
+/* ── nearbyPlaces: physical merchants in current location ── */
+const nearbyPlaces = [
+    {
+        id:'starbucks', name:'Starbucks',
+        logo:'starbucks.png', emoji:'☕', logoBg:'#00704A',
+        category:'Food & Drink', cpClass:'cp-food', catFilter:'food',
+        distance:'30 m', walkTime:'1 min', floor:'1st floor',
+        visits:3, total:25.50, avg:8.50, futureValue:204,
+        insight:'Skip this €8.50 coffee and invest it in your pension.',
+        reward:200, coords:[56.9368,24.0760]
+    },
+    {
+        id:'zara', name:'Zara',
+        logo:'zara.png', emoji:'👔', logoBg:'#F5F5F5',
+        category:'Fashion', cpClass:'cp-fashion', catFilter:'clothing',
+        distance:'45 m', walkTime:'2 min', floor:'1st floor',
+        visits:2, total:96.00, avg:48.00, futureValue:1152,
+        insight:'Skip this €48 fashion purchase and invest it in your pension.',
+        reward:500, coords:[56.9355,24.0748]
+    },
+    {
+        id:'burger-king', name:'Burger King',
+        logo:'burgerking.png', emoji:'🍔', logoBg:'#FF8200',
+        category:'Food & Drink', cpClass:'cp-food', catFilter:'food',
+        distance:'60 m', walkTime:'2 min', floor:'Ground floor',
+        visits:5, total:42.50, avg:6.90, futureValue:166,
+        insight:'Skip this €6.90 burger and invest it in your pension.',
+        reward:200, coords:[56.9362,24.0754]
+    },
+    {
+        id:'douglas', name:'Douglas',
+        logo:'douglas.png', emoji:'💄', logoBg:'#B2DFDB',
+        category:'Beauty', cpClass:'cp-beauty', catFilter:'beauty',
+        distance:'80 m', walkTime:'2 min', floor:'2nd floor',
+        visits:2, total:36.00, avg:18.00, futureValue:432,
+        insight:'Skip this €18 beauty purchase and invest it in your pension.',
+        reward:300, coords:[56.9372,24.0765]
+    }
+];
+
+/* ── E-commerce categories (used for auto-tagging) ── */
+const ecomCats = [
+    {name:'Food delivery',    list:['Wolt','Bolt Food']},
+    {name:'Groceries online', list:['Rimi','Barbora','Maxima']},
+    {name:'Home & furniture', list:['IKEA','Jysk']},
+    {name:'Fashion online',   list:['Zara','H&M','Zalando','About You']},
+    {name:'Electronics',      list:['Amazon','1a.lv','Euronics']},
+    {name:'Transport / ride', list:['Bolt','Uber']},
+    {name:'Beauty online',    list:['Douglas','Drogas']},
+    {name:'Marketplace',      list:['AliExpress','Temu','Amazon']}
+];
+const getEcomCat = n => { const h = ecomCats.find(c=>c.list.some(m=>n.toLowerCase().includes(m.toLowerCase()))); return h?h.name:null; };
+
+/* ── transactions: all spending activity ── */
+let transactions = [
+    { id:'tx-1', merchant:'Rimi',       emoji:'🛒', logoBg:'#E11D2E', amount:12.40, category:'Groceries',       paymentType:'Cash', purchaseType:'Offline store',  source:'Manual',       date:'Today, 14:20',    note:'Weekly snacks',  ecomCat:null,               walkTime:'2 min' },
+    { id:'tx-2', merchant:'Zara',       emoji:'👗', logoBg:'#F5F5F5', amount:59.90, category:'Fashion',         paymentType:'Card', purchaseType:'Online payment', source:'Revolut',      date:'3 days ago',      note:'',               ecomCat:'Fashion online',   walkTime:null },
+    { id:'tx-3', merchant:'Burger King',emoji:'🍔', logoBg:'#FF8200', amount:8.50,  category:'Food & Drink',    paymentType:'Card', purchaseType:'Offline store',  source:'Revolut',      date:'Today, 10:15',    note:'',               ecomCat:null,               walkTime:'10 min', logo:'burgerking.png' },
+    { id:'tx-4', merchant:'Wolt',       emoji:'🍔', logoBg:'#01AEEF', amount:9.80,  category:'Food & Drink',    paymentType:'Card', purchaseType:'Online payment', source:'Notification', date:'Yesterday, 20:15',note:'',               ecomCat:'Food delivery',    walkTime:null },
+    { id:'tx-5', merchant:'IKEA',       emoji:'🏠', logoBg:'#0058A3', amount:34.50, category:'Home & Furniture', paymentType:'Card', purchaseType:'Online payment', source:'Revolut',      date:'2 days ago',      note:'',               ecomCat:'Home & furniture', walkTime:null },
+    { id:'tx-6', merchant:'Bolt',       emoji:'⚡', logoBg:'#1DBF73', amount:6.20,  category:'Transport',       paymentType:'Card', purchaseType:'Online payment', source:'Notification', date:'Today, 09:15',    note:'',               ecomCat:'Transport / ride', walkTime:null },
+    { id:'tx-7', merchant:'AliExpress', emoji:'📦', logoBg:'#FF6A00', amount:18.99, category:'Marketplace',     paymentType:'Card', purchaseType:'Online payment', source:'Manual',       date:'1 week ago',      note:'Phone case',     ecomCat:'Marketplace',      walkTime:null },
+    { id:'tx-8', merchant:'Maxima',     emoji:'🛒', logoBg:'#004B91', amount:28.70, category:'Groceries',       paymentType:'Card', purchaseType:'Offline store',  source:'Revolut',      date:'Yesterday, 11:30',note:'',               ecomCat:null,               walkTime:null }
+];
+
+/* ── Activity filters ── */
+const actFilters = [
+    {key:'all',        label:'All'},
+    {key:'instore',    label:'At-Store'},
+    {key:'online',     label:'Online'},
+    {key:'manual',     label:'Manual'},
+    {key:'food',       label:'Food & Drink'},
+    {key:'groceries',  label:'Groceries'},
+    {key:'fashion',    label:'Fashion'},
+    {key:'beauty',     label:'Beauty'},
+    {key:'home',       label:'Home'},
+    {key:'transport',  label:'Transport'},
+    {key:'marketplace',label:'Marketplace'},
+];
+const actFilterFn = {
+    all:        ()=>true,
+    instore:    t=>t.purchaseType==='Offline store',
+    online:     t=>t.purchaseType==='Online payment',
+    manual:     t=>t.source==='Manual',
+    food:       t=>t.category==='Food & Drink',
+    groceries:  t=>t.category==='Groceries',
+    fashion:    t=>t.category==='Fashion',
+    beauty:     t=>t.category==='Beauty',
+    home:       t=>t.category==='Home & Furniture',
+    transport:  t=>t.category==='Transport',
+    marketplace:t=>t.category==='Marketplace',
+};
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════════ */
+let activeCat    = 'all';
+let activeFilter = 'all';
+const MALL_CENTER = [56.9362,24.0756];
+let map, youMarker;
+const pinEls = {};
+
+/* ════════════════════════════════════════════════════════════════
+   SHARED NUDGE CARD HTML
+════════════════════════════════════════════════════════════════ */
+function nudgeHtml(amount, fvAmt, insight, reward) {
+    const af = typeof amount==='number' ? amount.toFixed(2) : amount;
+    return `
+    <div class="nudge-card">
+        <div class="nudge-flex">
+            <div class="nudge-text">
                 <h4>Small choice, big future 🌱</h4>
-                <p id="nudge-desc">Skip this €8.50 burger and invest it in your pension.</p>
-                
-                <div class="wealth-display">
-                    <span class="label">It can grow to</span>
-                    <span class="amount" id="nudge-amount">€204</span>
-                    <span class="duration">in 10 years.</span>
+                <p>${insight}</p>
+                <div class="wlth">
+                    <span class="lbl">It can grow to</span>
+                    <span class="big">€${fvAmt}</span>
+                    <span class="dur"> in 10 years.</span>
                 </div>
             </div>
-
-            <div class="jar-container">
-                <img src="jar3.png" alt="Jar">
-                <div class="floating-label label-today">
-                    <b>€8.50</b>
-                    <span>Today</span>
-                </div>
-            </div>
-
-            <div class="footer-pill">
-                <i data-lucide="leaf" style="width: 16px;"></i>
-                Your future self will thank you.
+            <div class="jar-col">
+                <img src="jar3.png" alt="jar"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div style="display:none;width:80px;height:80px;font-size:2.8rem;align-items:center;justify-content:center;">🫙</div>
+                <div class="j-today"><b>€${af}</b><span>Today</span></div>
+                <div class="j-future"><b>€${fvAmt}</b><span>in 10 yrs</span></div>
             </div>
         </div>
-
-        <div class="action-btns">
-            <button class="btn-primary" onclick="window.location.href='success.html'">
-                <span class="icon-p"><i data-lucide="leaf" style="width: 16px;"></i></span>
-                Skip & Save to Pension
-                <div class="pts-badge" id="reward-points">+200 pts</div>
-            </button>
-            <button class="btn-outline">I'll spend anyway</button>
-        </div>
-
-        <div class="streak-card">
-            <div class="streak-icon"><i data-lucide="trophy"></i></div>
-            <div class="streak-info">
-                <h4>Make it a streak!</h4>
-                <p>Skip 3 more times this week to unlock <br><b>500 bonus points.</b></p>
-                <div class="streak-steps">
-                    <div class="step done"><i data-lucide="check" style="width: 14px;"></i></div>
-                    <div class="step-dots">·</div>
-                    <div class="step">2</div>
-                    <div class="step-dots">·</div>
-                    <div class="step">3</div>
-                </div>
-                <div class="streak-status">1 more to go!</div>
-            </div>
-        </div>
+        <div class="nudge-foot">🌿 Your future self will thank you.</div>
     </div>
+    <div class="act-btns">
+        <button class="btn-green" onclick="event.stopPropagation();window.location.href='success.html'">
+            <span class="ico-wrap">🌱</span>
+            Save to Pension
+            <div class="pts">+${reward} pts</div>
+        </button>
+        <button class="btn-wht" onclick="event.stopPropagation();">I'll spend anyway</button>
+    </div>`;
+}
 
-    <nav class="nav-bar">
-        <a href="index.html" class="nav-tab"><i data-lucide="home"></i><span>Home</span></a>
-        <a href="insight.html" class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
-        <a href="location.html" class="nav-tab active"><div class="nav-special"><i data-lucide="map-pin"></i></div></a>
-        <a href="learn.html" class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
-        <a href="community.html" class="nav-tab"><i data-lucide="users"></i><span>Community</span></a>
-    </nav>
+/* ════════════════════════════════════════════════════════════════
+   RENDER: NEARBY CARDS (compact list style — Screenshot 2)
+════════════════════════════════════════════════════════════════ */
+function nearbyLogoHtml(p) {
+    const fb = `onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.4rem;\\'>${p.emoji}</span>'"`;
+    return p.logo
+        ? `<img src="${p.logo}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;" ${fb}>`
+        : `<span style="font-size:1.4rem;">${p.emoji}</span>`;
+}
 
-    <script>
-        const examples = [
-            {
-                name: 'Burger King',
-                address: 'Agenskalns, Riga',
-                coords: [56.9360, 24.0754],
-                logo: 'burgerking.png',
-                logoBg: '#FF8200',
-                visits: 5,
-                spend: 42.50,
-                avg: 8.50,
-                projection10: 1020,
-                nudgeGrow: 204,
-                reward: 200,
-                item: 'burger'
-            },
-            {
-                name: 'Rimi Hyper',
-                address: 'Pulkveža Brieža, Riga',
-                coords: [56.9632, 24.1030],
-                logo: 'rimi.png',
-                logoBg: '#E11D2E',
-                visits: 18,
-                spend: 486.00,
-                avg: 27.00,
-                projection10: 3240,
-                nudgeGrow: 648,
-                reward: 500,
-                item: 'grocery bag'
-            },
-            {
-                name: 'Maxima XX',
-                address: 'Deglava iela, Riga',
-                coords: [56.9515, 24.1680],
-                logo: 'maxima.jpeg',
-                logoBg: '#004B91',
-                visits: 12,
-                spend: 216.00,
-                avg: 18.00,
-                projection10: 2160,
-                nudgeGrow: 432,
-                reward: 400,
-                item: 'grocery shop'
-            },
-            {
-                name: 'Mego',
-                address: 'Dzirnavu iela, Riga',
-                coords: [56.9535, 24.1205],
-                logo: 'mego.png',
-                logoBg: '#F9FAFB',
-                visits: 7,
-                spend: 84.00,
-                avg: 12.00,
-                projection10: 1440,
-                nudgeGrow: 288,
-                reward: 200,
-                item: 'shopping trip'
-            },
-            {
-                name: 'Narvesen',
-                address: 'Central Station, Riga',
-                coords: [56.9472, 24.1200],
-                logo: 'narvesen.jpeg',
-                logoBg: '#0054A6',
-                visits: 24,
-                spend: 108.00,
-                avg: 4.50,
-                projection10: 1296,
-                nudgeGrow: 259,
-                reward: 150,
-                item: 'snack'
-            },
-            {
-                name: 'Hesburger',
-                address: 'Barona iela, Riga',
-                coords: [56.9520, 24.1220],
-                logo: 'hesburger.png',
-                logoBg: '#E31E24',
-                visits: 6,
-                spend: 42.00,
-                avg: 7.00,
-                projection10: 840,
-                nudgeGrow: 168,
-                reward: 180,
-                item: 'meal'
-            },
-            {
-                name: 'Costa Coffee',
-                address: 'Stacijas laukums, Riga',
-                coords: [56.9478, 24.1190],
-                logo: 'coasta coffe.png',
-                logoBg: '#702224',
-                visits: 14,
-                spend: 77.00,
-                avg: 5.50,
-                projection10: 1320,
-                nudgeGrow: 264,
-                reward: 300,
-                item: 'coffee'
-            }
-        ];
+function buildNearbyCard(p) {
+    const fvAmt = p.futureValue.toLocaleString();
+    return `
+    <div class="nc" id="nc-${p.id}" onclick="toggleNearby('${p.id}')">
+        <div class="nc-top">
+            <div class="nc-logo" style="background:${p.logoBg};">${nearbyLogoHtml(p)}</div>
+            <div class="nc-body">
+                <div class="nc-name-row">
+                    <span class="nc-name">${p.name}</span>
+                    <span class="cpill ${p.cpClass}">${p.category}</span>
+                </div>
+                <div class="nc-meta">
+                    🚶 ${p.walkTime} <span class="mdot"></span> ${p.distance}
+                </div>
+                <div class="nc-stats-row">
+                    <span class="nsr-item"><i data-lucide="repeat-2" style="width:11px;height:11px;"></i> ${p.visits} visits</span>
+                    <span class="mdot"></span>
+                    <span class="nsr-item">€${p.total.toFixed(2)} spent</span>
+                </div>
+                <div class="nc-pension">Spend €${p.avg.toFixed(2)} here → grow it to €${fvAmt} in 10 years 🌱</div>
+            </div>
+            <div class="nc-right">
+                <div class="boost-tag">5% boost</div>
+                <div class="expand-circ">
+                    <i data-lucide="chevron-right" style="width:15px;height:15px;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="nudge-panel" id="np-${p.id}">
+            <div class="nudge-inner">
+                ${nudgeHtml(p.avg, fvAmt, p.insight, p.reward)}
+            </div>
+        </div>
+    </div>`;
+}
 
-        let currentIndex = 0;
-        let map, marker, circle;
+function renderNearby(cat) {
+    const list = cat==='all' ? nearbyPlaces : nearbyPlaces.filter(p=>p.catFilter===cat);
+    const el = document.getElementById('nearby-list');
+    el.innerHTML = list.length
+        ? list.map(buildNearbyCard).join('')
+        : `<div class="empty"><span>📍</span><p>No nearby merchants for this category.</p></div>`;
+    document.getElementById('nearby-wrap').style.display = list.length ? 'block' : 'none';
+    lucide.createIcons();
+}
 
-        function refreshUI(index) {
-            const data = examples[index];
-            
-            // Update Map
-            map.flyTo(data.coords, 17, { duration: 1.5 });
-            
-            if(marker) map.removeLayer(marker);
-            if(circle) map.removeLayer(circle);
+function toggleNearby(id) {
+    const card  = document.getElementById('nc-' + id);
+    const panel = document.getElementById('np-' + id);
+    const isOpen = card.classList.contains('open');
 
-            const customIcon = L.divIcon({
-                className: 'custom-venue-marker',
-                html: `
-                    <div class="venue-pill">
-                        <div class="v-logo" style="background: ${data.logoBg}"><img src="${data.logo}"></div>
-                        <div class="v-info">
-                            <h6>${data.name}</h6>
-                            <p>${data.address}</p>
-                        </div>
-                    </div>
-                    <div class="pulse-pin-container">
-                        <div class="pulse-circle"></div>
-                        <div class="pin-inner"></div>
-                    </div>
-                `,
-                iconSize: [0, 0]
-            });
+    document.querySelectorAll('.nc.open').forEach(c=>c.classList.remove('open'));
+    document.querySelectorAll('.nc .nudge-panel.open').forEach(p=>p.classList.remove('open'));
 
-            marker = L.marker(data.coords, { icon: customIcon }).addTo(map);
-            circle = L.circle(data.coords, {
-                color: '#6366F1',
-                fillColor: '#6366F1',
-                fillOpacity: 0.15,
-                radius: 120
-            }).addTo(map);
+    if (!isOpen) {
+        card.classList.add('open');
+        panel.classList.add('open');
+        const p = nearbyPlaces.find(x=>x.id===id);
+        if (p) flyToOffset(p.coords, 18, 0.8);
+        highlightPin(id);
+        if (p) updateMerchantPopup(p);
+        setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}), 50);
+    } else {
+        flyToOffset(MALL_CENTER, 17, 0.8);
+        resetPins();
+    }
+    lucide.createIcons();
+}
 
-            // Update Drawer
-            document.getElementById('stat-visits').innerText = `${data.visits} visits`;
-            document.getElementById('stat-spend').innerText = `€${data.spend.toFixed(2)}`;
-            document.getElementById('avg-text').innerHTML = `That's <span>€${data.avg.toFixed(2)}</span> per visit on average`;
-            document.getElementById('avg-projection').innerText = `Could be €${data.projection10.toLocaleString()} in 10 years!`;
-            document.getElementById('nudge-desc').innerText = `Skip this €${data.avg.toFixed(2)} ${data.item} and invest it in your pension.`;
-            document.getElementById('nudge-amount').innerText = `€${data.nudgeGrow.toLocaleString()}`;
-            document.getElementById('reward-points').innerText = `+${data.reward} pts`;
-            
-            document.querySelector('.label-today b').innerText = `€${data.avg.toFixed(2)}`;
+/* ════════════════════════════════════════════════════════════════
+   RENDER: ACTIVITY CARDS (screenshot-1 style — compact)
+════════════════════════════════════════════════════════════════ */
+function cpClass(cat) {
+    const m = {'Food & Drink':'cp-food','Groceries':'cp-grocery','Fashion':'cp-fashion',
+               'Beauty':'cp-beauty','Home & Furniture':'cp-home','Electronics':'cp-elec',
+               'Transport':'cp-transport','Marketplace':'cp-market'};
+    return m[cat]||'cp-food';
+}
+function typeBadge(t) {
+    if (t.purchaseType==='Online payment') return `<span class="tbadge tb-online">Online</span>`;
+    if (t.source==='Manual')               return `<span class="tbadge tb-manual">Manual</span>`;
+    return `<span class="tbadge tb-instore">At-Store</span>`;
+}
+const BRAND_LOGOS = {
+    'Rimi':'rimi.png',
+    'Maxima':'maxima.jpeg',
+    'Burger King':'burgerking.png',
+    'Zara':'zara.png',
+    'Wolt':'wolt.png',
+    'IKEA':'ikea.png',
+    'Bolt':'bolt_logo.svg',
+    'AliExpress':'aliexpress.png',
+    'Starbucks':'starbucks.png',
+    'Douglas':'douglas.png',
+};
+function actLogoHtml(t) {
+    const src = t.logo || BRAND_LOGOS[t.merchant];
+    if (src) return `<img src="${src}" alt="${t.merchant}" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.25rem;\\'>${t.emoji}</span>'">`;
+    return `<span style="font-size:1.25rem;">${t.emoji}</span>`;
+}
 
-            lucide.createIcons();
-        }
+function buildActivityCard(t) {
+    const fvAmt = fv(t.amount).toLocaleString();
+    const insight = `Skip this €${t.amount.toFixed(2)} ${t.category.toLowerCase()} purchase and invest it in your pension.`;
+    const reward  = Math.max(100, Math.round(t.amount * 10));
+    const dateMeta = t.walkTime ? `${t.date} · ${t.walkTime}` : t.date;
+    const ecomBadge = t.ecomCat ? `<span class="tbadge" style="color:#6D28D9;background:#F5F3FF;">${t.ecomCat}</span>` : '';
+    const noteMeta  = t.note ? ` · <em style="font-style:italic;">${t.note}</em>` : '';
 
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
+    return `
+    <div class="ac" id="ac-${t.id}" onclick="toggleActivity('${t.id}')">
+        <div class="ac-top">
+            <div class="ac-logo" style="background:${t.logoBg};">${actLogoHtml(t)}</div>
+            <div class="ac-body">
+                <div class="ac-name-row">
+                    <span class="ac-name">${t.merchant}</span>
+                    ${typeBadge(t)}
+                    ${ecomBadge}
+                </div>
+                <div class="ac-meta">
+                    <span class="cpill ${cpClass(t.category)}">${t.category}</span>
+                    <span class="mdot"></span>
+                    ${dateMeta}${noteMeta}
+                </div>
+                <div class="ac-pension">🌱 Skip → grow to €${fvAmt} in 10 years</div>
+            </div>
+            <div class="ac-right">
+                <span class="ac-amount">€${t.amount.toFixed(2)}</span>
+                <span class="ac-boost">5% boost</span>
+                <i data-lucide="chevron-down" class="ac-chev" style="width:16px;height:16px;"></i>
+            </div>
+        </div>
+        <div class="nudge-panel" id="ap-${t.id}">
+            <div class="nudge-inner">
+                ${nudgeHtml(t.amount, fvAmt, insight, reward)}
+            </div>
+        </div>
+    </div>`;
+}
 
-            // Initialize Map
-            map = L.map('map', {
-                zoomControl: false,
-                attributionControl: false
-            }).setView(examples[0].coords, 17);
+function renderActivity(filter) {
+    activeFilter = filter;
+    document.querySelectorAll('.fchip').forEach(c=>c.classList.toggle('on', c.dataset.f===filter));
 
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19
-            }).addTo(map);
+    const fn = actFilterFn[filter] || (()=>true);
+    const vis = transactions.filter(fn);
+    const el  = document.getElementById('activity-list');
+    el.innerHTML = vis.length
+        ? vis.map(buildActivityCard).join('')
+        : `<div class="empty"><span>🔍</span><p>No transactions match this filter yet.</p></div>`;
+    lucide.createIcons();
+}
 
-            refreshUI(0);
+function toggleActivity(id) {
+    const card  = document.getElementById('ac-' + id);
+    const panel = document.getElementById('ap-' + id);
+    const isOpen = card.classList.contains('open');
 
-            document.getElementById('refresh-btn').addEventListener('click', () => {
-                currentIndex = (currentIndex + 1) % examples.length;
-                refreshUI(currentIndex);
-            });
+    document.querySelectorAll('.ac.open').forEach(c=>c.classList.remove('open'));
+    document.querySelectorAll('.ac .nudge-panel.open').forEach(p=>p.classList.remove('open'));
+
+    if (!isOpen) {
+        card.classList.add('open');
+        panel.classList.add('open');
+        setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}), 50);
+    }
+    lucide.createIcons();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CATEGORY STRIP (filters nearby cards + map pins)
+════════════════════════════════════════════════════════════════ */
+function setCat(cat) {
+    activeCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(p=>p.classList.toggle('on', p.dataset.cat===cat));
+    renderNearby(cat);
+    /* dim/show map pins by category */
+    nearbyPlaces.forEach(p => {
+        const el = pinEls[p.id];
+        if (!el) return;
+        const visible = cat==='all' || p.catFilter===cat;
+        el.style.opacity = visible ? '1' : '0.2';
+    });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MAP HELPERS
+════════════════════════════════════════════════════════════════ */
+/* Fly to coords but keep pin in lower portion of map so card shows fully above */
+function flyToOffset(coords, zoom, dur) {
+    if (!map) return;
+    const pt = map.project(L.latLng(coords), zoom);
+    pt.y -= 80; /* push center up → pin appears below center → card fits above */
+    map.flyTo(map.unproject(pt, zoom), zoom, {duration: dur || 1.1});
+}
+
+function createYouIcon(loc) {
+    const src = loc.logo || BRAND_LOGOS[loc.name] || '';
+    const logoHtml = src
+        ? `<img src="${src}" alt="${loc.name}" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.5rem;\\'>${loc.emoji}</span>'">`
+        : `<span style="font-size:1.5rem;">${loc.emoji}</span>`;
+    return L.divIcon({
+        className: '',
+        html: `<div class="you-callout">
+            <div class="you-card">
+                <div class="you-card-logo" style="background:${loc.logoBg};">${logoHtml}</div>
+                <div>
+                    <div class="you-card-name">${loc.name}</div>
+                    <div class="you-card-sub">${loc.sub}</div>
+                </div>
+            </div>
+            <div class="you-arrow"></div>
+            <div class="you-pin"><div class="you-center"></div></div>
+        </div>`,
+        iconSize: [0, 0]
+    });
+}
+
+function updateMerchantPopup(p) {
+    if (!youMarker) return;
+    youMarker.setIcon(createYouIcon({
+        name: p.name, sub: `${p.floor} · Riga Mall`,
+        logo: p.logo, logoBg: p.logoBg, emoji: p.emoji
+    }));
+    youMarker.setLatLng(p.coords);
+    flyToOffset(p.coords, 18, 0.8);
+}
+
+function refreshLocation() {
+    let next;
+    do { next = Math.floor(Math.random() * rigaLocations.length); } while (next === currentLocIdx);
+    currentLocIdx = next;
+    const loc = rigaLocations[next];
+    if (youMarker) { youMarker.setLatLng(loc.coords); youMarker.setIcon(createYouIcon(loc)); }
+    flyToOffset(loc.coords, 17, 1.1);
+}
+
+function highlightPin(id) {
+    Object.entries(pinEls).forEach(([pid,el])=>{
+        el.style.opacity    = pid===id ? '1' : '0.35';
+        el.style.transform  = pid===id ? 'scale(1.3)' : 'scale(1)';
+    });
+}
+function resetPins() {
+    Object.values(pinEls).forEach(el=>{
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+    });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════════════════════════ */
+function openModal() {
+    const now = new Date();
+    document.getElementById('f-date').value = now.toISOString().slice(0,10);
+    document.getElementById('f-time').value = now.toTimeString().slice(0,5);
+    document.getElementById('overlay').classList.add('vis');
+    document.getElementById('sheet').classList.add('vis');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+    document.getElementById('overlay').classList.remove('vis');
+    document.getElementById('sheet').classList.remove('vis');
+    document.body.style.overflow = '';
+}
+function pillVal(groupId) {
+    const a = document.querySelector(`#${groupId} .pp.on`);
+    return a ? a.dataset.v : '';
+}
+function setupPills(groupId) {
+    document.querySelectorAll(`#${groupId} .pp`).forEach(b=>{
+        b.addEventListener('click',()=>{
+            document.querySelectorAll(`#${groupId} .pp`).forEach(x=>x.classList.remove('on'));
+            b.classList.add('on');
         });
-    </script>
+    });
+}
+function saveExpense() {
+    const merchant    = document.getElementById('f-merchant').value.trim();
+    const amount      = parseFloat(document.getElementById('f-amount').value);
+    const category    = document.getElementById('f-category').value;
+    const paymentType = pillVal('pp-pay');
+    const purchaseType= pillVal('pp-purch');
+    const date        = document.getElementById('f-date').value;
+    const time        = document.getElementById('f-time').value;
+    const location    = document.getElementById('f-location').value.trim();
+    const note        = document.getElementById('f-note').value.trim();
+
+    if (!merchant) { showToast('Please enter a merchant name.'); return; }
+    if (!amount||amount<=0) { showToast('Please enter a valid amount.'); return; }
+    if (!category) { showToast('Please select a category.'); return; }
+
+    const today = new Date().toISOString().slice(0,10);
+    const dateLabel = date===today ? `Today, ${time}` : `${date}, ${time}`;
+
+    const eMap = {'Food & Drink':'🍔','Groceries':'🛒','Fashion':'👗','Beauty':'💄','Home & Furniture':'🏠','Electronics':'📱','Transport':'🚗','Marketplace':'📦','Other':'💳'};
+    const bgMap= {'Food & Drink':'#FF8200','Groceries':'#059669','Fashion':'#4338CA','Beauty':'#EC4899','Home & Furniture':'#7C3AED','Electronics':'#0369A1','Transport':'#D97706','Marketplace':'#6D28D9','Other':'#64748B'};
+
+    transactions.unshift({
+        id:'tx-'+Date.now(), merchant, emoji:eMap[category]||'💳',
+        logoBg:bgMap[category]||'#64748B', amount, category,
+        paymentType, purchaseType, source:'Manual',
+        date:dateLabel, note:note+(location?` · ${location}`:''),
+        ecomCat:getEcomCat(merchant), walkTime:null
+    });
+
+    closeModal();
+    renderActivity(activeFilter);
+    ['f-merchant','f-amount','f-location','f-note'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f-category').value='';
+    showToast(`✅ ${merchant} €${amount.toFixed(2)} added!`);
+    setTimeout(()=>document.getElementById('activity-wrap').scrollIntoView({behavior:'smooth',block:'start'}),300);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════════════ */
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('vis');
+    setTimeout(()=>el.classList.remove('vis'), 2800);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', ()=>{
+
+    lucide.createIcons();
+
+    /* render filter chips */
+    document.getElementById('filt-row').innerHTML = actFilters.map(f=>
+        `<button class="fchip${f.key==='all'?' on':''}" data-f="${f.key}" onclick="renderActivity('${f.key}')">${f.label}</button>`
+    ).join('');
+
+    /* initial renders */
+    renderNearby('all');
+    renderActivity('all');
+
+    /* category pill clicks */
+    document.getElementById('cat-strip').addEventListener('click', e=>{
+        const pill = e.target.closest('.cat-pill');
+        if (pill) setCat(pill.dataset.cat);
+    });
+
+    /* toggle pill groups in modal */
+    setupPills('pp-pay');
+    setupPills('pp-purch');
+
+    /* floor selector */
+    document.querySelectorAll('.floor-btn').forEach(b=>{
+        b.addEventListener('click',()=>{
+            document.querySelectorAll('.floor-btn').forEach(x=>x.classList.remove('active'));
+            b.classList.add('active');
+        });
+    });
+
+    /* ── Leaflet map ── */
+    map = L.map('map',{zoomControl:false,attributionControl:false}).setView(MALL_CENTER,17);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(map);
+
+    /* offset center so callout card always fits above the pin */
+    const _pt = map.project(L.latLng(MALL_CENTER), 17);
+    _pt.y -= 80;
+    map.setView(map.unproject(_pt, 17), 17, {animate:false});
+
+    /* "You are here" — callout card attached to pin */
+    youMarker = L.marker(MALL_CENTER, {
+        icon: createYouIcon(rigaLocations[currentLocIdx]),
+        interactive: false
+    }).addTo(map);
+});
+</script>
 </body>
 </html>

@@ -11,7 +11,7 @@
     <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.10/dist/dotlottie-wc.js" type="module"></script>
     <style>
         :root {
-            --primary: #4E5BA6;
+            --primary: #6366F1;
             --success: #059669;
             --success-text: #4CAF50;
             --orange: #F97316;
@@ -196,6 +196,7 @@
         .nav-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); display: flex; justify-content: space-around; align-items: center; padding: 14px 0 30px; border-top: 1px solid #F3F4F6; z-index: 1000; }
         .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #9CA3AF; cursor: pointer; }
         .nav-tab.active { color: var(--primary); }
+        .nav-ctr { width:54px; height:54px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; margin-top:-36px; box-shadow:0 8px 20px rgba(99,102,241,0.4); border:4px solid #F8FAFC; }
         .nav-tab span { font-size: 0.65rem; font-weight: 700; }
         .nav-add { width: 58px; height: 58px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: -45px; box-shadow: 0 10px 25px rgba(78, 91, 166, 0.4); border: 4px solid #FFF; }
 
@@ -538,11 +539,11 @@
     </main>
 
     <nav class="nav-bar">
-        <a href="index.html" class="nav-tab active"><i data-lucide="home"></i><span>Home</span></a>
-        <a href="insight.html" class="nav-tab" style="text-decoration: none;"><i data-lucide="pie-chart"></i><span>Insights</span></a>
-        <a href="location.html" class="nav-action"><i data-lucide="map-pin" style="width: 32px; height: 32px; stroke-width: 3;"></i></a>
-        <a href="learn.html" class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
-        <a href="community.html" class="nav-tab" style="text-decoration: none;"><i data-lucide="users"></i><span>Community</span></a>
+        <a href="index.html"     class="nav-tab active"><i data-lucide="home"></i><span>Home</span></a>
+        <a href="insight.html"   class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
+        <a href="location.html"  class="nav-tab"><div class="nav-ctr"><i data-lucide="map-pin"></i></div></a>
+        <a href="learn.html"     class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
+        <a href="community.html" class="nav-tab"><i data-lucide="users"></i><span>Community</span></a>
     </nav>
 
     <script>

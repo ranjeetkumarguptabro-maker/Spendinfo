@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" rx="60" fill="#34D058"/>
+  <text x="150" y="175" font-family="'Arial Rounded MT Bold','Arial Black',Helvetica,sans-serif" font-size="110" font-weight="900" fill="white" text-anchor="middle" letter-spacing="-2">Bolt</text>
+  <circle cx="150" cy="230" r="16" fill="white"/>
+</svg>

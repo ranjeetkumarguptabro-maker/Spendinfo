@@ -139,6 +139,7 @@
         }
         .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); text-decoration: none; }
         .nav-tab.active { color: var(--primary); }
+        .nav-ctr { width:54px; height:54px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; margin-top:-36px; box-shadow:0 8px 20px rgba(99,102,241,0.4); border:4px solid #F9FAFB; }
         .nav-tab i { width: 24px; height: 24px; }
         .nav-tab span { font-size: 0.65rem; font-weight: 600; }
     </style>
@@ -315,10 +316,10 @@
     </div>
 
     <nav class="nav-bar">
-        <a href="index.html" class="nav-tab"><i data-lucide="home"></i><span>Home</span></a>
-        <a href="insight.html" class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
-        <a href="location.html" class="nav-tab"><i data-lucide="map-pin"></i><span>Location</span></a>
-        <a href="learn.html" class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
+        <a href="index.html"     class="nav-tab"><i data-lucide="home"></i><span>Home</span></a>
+        <a href="insight.html"   class="nav-tab"><i data-lucide="pie-chart"></i><span>Insights</span></a>
+        <a href="location.html"  class="nav-tab"><div class="nav-ctr"><i data-lucide="map-pin"></i></div></a>
+        <a href="learn.html"     class="nav-tab"><i data-lucide="award"></i><span>Learn</span></a>
         <a href="community.html" class="nav-tab active"><i data-lucide="users"></i><span>Community</span></a>
     </nav>
 
